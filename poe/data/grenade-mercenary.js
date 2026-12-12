@@ -75,7 +75,7 @@ window.POE_GUIDE = {
         "Make <b>Explosive Grenade</b> and <b>Gas Grenade</b> from Uncut Skill Gems as soon as you have them.",
         "Link <b>Multishot I</b> to your grenades. One shot becomes a volley of three.",
         "Add <b>Flash Grenade</b>. It explodes on impact, so use it to kill things while you keep walking.",
-        "Put <b>one passive point into Intelligence</b> so you can use <b>Frost Bomb</b>. It applies Exposure on bosses.",
+        "Put <b>two attribute points into Intelligence</b> (the Passive Tree tab shows which) so you can use <b>Frost Bomb</b>. It applies Exposure on bosses.",
         "Use <b>War Banner</b> instead of Herald of Ash. It fills with Glory while you hit enemies. Save it for bosses.",
         "On the tree, take projectile and grenade nodes first.",
       ],
@@ -97,9 +97,9 @@ window.POE_GUIDE = {
       levels: "About 15 to 30",
       goal: "Do your first Ascendancy trial and pick Tactician for Supporting Fire. Add Explosive Shot on weapon set 2 to blow up grenades right away.",
       todo: [
-        "Do your first <b>Ascendancy trial</b> and pick <b>Tactician</b>. Spend your first two points on <b>Supporting Fire</b>.",
+        "Do your first <b>Ascendancy trial</b> and pick <b>Tactician</b>. Your two points go to <b>Supporting Fire</b> (the node is called Unleash Hell!) and the small node on the way to it.",
         "Link Supporting Fire with <b>Bidding I</b> and <b>Brutality II</b>. In 1.0, Brutality II makes elemental damage 50% lower, so check the skill's damage with and without it.",
-        "Put <b>Explosive Shot</b> on weapon set 2 with <b>Double Barrel I</b> and <b>Rapid Attacks I</b>. Use it to blow up your grenades instead of waiting for the fuse.",
+        "Put <b>Explosive Shot</b> on weapon set 2 with <b>Double Barrel I</b> and <b>Rapid Attacks I</b>. It replaces Fragmentation Rounds; drop Permafrost Bolts too. Use it to blow up your grenades instead of waiting for the fuse.",
         "Swap Multishot I for <b>Multishot II</b> on Explosive Grenade.",
         "Supporting Fire: press it, wait until the arrow lands, then keep moving. You can't dodge roll while you call it in.",
       ],
@@ -109,9 +109,10 @@ window.POE_GUIDE = {
         ["Gas Grenade", ["Multishot I", "Elemental Armament I"], "Boss damage"],
         ["Flash Grenade", ["Multishot I", "Fire Attunement"], "Clear while moving"],
         ["Explosive Shot", ["Double Barrel I", "Rapid Attacks I"], "Weapon set 2, detonator"],
+        ["Frost Bomb", [], "Exposure on bosses, until Oil Grenade"],
         ["War Banner", ["Prolonged Duration I"], "30 Spirit"],
       ],
-      boss: ["War Banner", "Supporting Fire", "Gas Grenade", "Explosive Grenade", "Explosive Shot|to blow them up"],
+      boss: ["Frost Bomb", "War Banner", "Supporting Fire", "Gas Grenade", "Explosive Grenade", "Explosive Shot|to blow them up"],
     },
     {
       id: "a3",
@@ -120,7 +121,7 @@ window.POE_GUIDE = {
       goal: "Add Oil Grenade for Exposure and Projected Mirage to throw grenades with you. Get a good Bombard Crossbow at level 33–36.",
       todo: [
         "Make <b>Oil Grenade</b> with <b>Potent Exposure</b> and <b>Prolonged Duration II</b>. It replaces Frost Bomb for Exposure.",
-        "Take the Tactician node that gives <b>50% less reservation</b> for persistent buffs. That frees Spirit for <b>Time of Need</b>.",
+        "At your second trial, take the Tactician node that gives <b>50% less reservation</b> for persistent buffs (<b>A Solid Plan</b>). That frees Spirit for <b>Time of Need</b>.",
         "Add <b>Projected Mirage</b> (called Mirage Archer before 1.0) with Explosive Grenade and Multishot I. A copy of you throws grenades too.",
         "Link <b>Deliberation</b> to Gas Grenade and Explosive Grenade. More damage, but you move slower while firing, so keep it off Flash Grenade.",
         "At <b>level 33–36, get a Bombard Crossbow</b>: it fires an extra grenade. Craft one or buy one with lots of flat damage. You'll use it for a long time.",
@@ -187,8 +188,8 @@ window.POE_GUIDE = {
   ascendancy: {
     name: "Tactician",
     order: [
-      ["1st trial", "Supporting Fire", "supporting-fire", "Calls in an artillery squad that fires at the area you mark. It's a minion skill, so +minion gem levels and minion damage make it stronger."],
-      ["2nd trial", "50% less reservation for persistent buffs", "node-tactician-spirit", "Halves the Spirit War Banner and friends cost, so you can run Time of Need too."],
+      ["1st trial · Act 2", "Supporting Fire", "supporting-fire", "Calls in an artillery squad that fires at the area you mark. It's a minion skill, so +minion gem levels and minion damage make it stronger."],
+      ["2nd trial · Act 3", "50% less reservation for persistent buffs", "node-tactician-spirit", "Halves the Spirit War Banner and friends cost, so you can run Time of Need too."],
       ["Later", "Your choice", "node-tactician", "The 1.0 guide stops at Act 4. Whoever Pays Best now stores double Glory, which helps if you lean on banners."],
     ],
     others: [
@@ -199,10 +200,10 @@ window.POE_GUIDE = {
 
   passives: [
     "Take <b>projectile and grenade nodes first</b>, then the <b>grenade cooldown charge nodes</b> as soon as you can. A second grenade charge is one of the biggest upgrades in 1.0.",
-    "Put <b>one early point into Intelligence</b> for Frost Bomb. It's worth the detour.",
+    "Put <b>two early attribute points into Intelligence</b> for Frost Bomb. It's worth the detour, and Oil Grenade takes over its job in Act 3.",
     "<b>Weapon set points</b>: grenade nodes on weapon set 1; Explosive Shot and ballista nodes on weapon set 2. In Act 4 move the set 2 points into <b>+1 maximum Ballista Totem</b> for a second Mortar Cannon.",
     "<b>Skip crit nodes.</b> Grenades don't need crit, and 1.0 removed almost all crit chance from the tree anyway.",
-    "Older guides took <b>Grenadier</b>, <b>Cluster Bombs</b>, <b>Volatile Catalyst</b>, <b>Adrenaline Rush</b> and <b>Repeating Explosives</b>. 1.0 rebuilt the tree, so check each one still exists and does the same thing before you take it.",
+    "The 1.0 guide takes <b>Grenadier</b> and <b>Cluster Bombs</b> in Act 2 and <b>Repeating Explosives</b> in Act 3. <b>Volatile Catalyst</b> and <b>Adrenaline Rush</b>, which older guides took, are still in the 1.0 tree but this route skips them.",
     "<b>Trarthan Ingenuity</b> (new keystone south-east of the Mercenary start) lets you throw grenades with any martial weapon, at 10 mana flask charges per grenade. This build keeps its crossbow, so skip it.",
   ],
 

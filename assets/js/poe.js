@@ -383,18 +383,19 @@
         <p class="pwin-note">The big socket is the skill gem, the small ones are its support gems. Point at or tap a gem to read it. <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> means the skill lives on weapon set 2.</p>`, "skills")}
       </div>
       <div class="frame"><div class="frame-title">Spirit</div><div class="frame-body">
-        <p>War Banner 30, Time of Need 30, Projected Mirage 60: 120 Spirit by Act 4. The Tactician reservation node is what makes room for Time of Need.</p>
+        <p>${a.id === "a1" || a.id === "a2" ? "Only War Banner (30 Spirit) so far. In Act 3 you add Projected Mirage (60) and Time of Need (30): 120 in all." : "War Banner 30, Time of Need 30, Projected Mirage 60: 120 Spirit from Act 3 on."} The Tactician's <b>A Solid Plan</b> (50% less reservation, 2nd trial in Act 3) is what makes room for Time of Need.</p>
       </div></div>
       ${GC ? `<div class="wins one">${pwin("Gemcutting", `<div class="gcsub">Skill Gems · ${esc(GC.category)}</div>
         <div class="gcwrap"><div class="gctabs"><span class="gctab on"><img src="${UI}cat-crossbow.webp" alt="">${esc(GC.category)}</span></div>
         <div class="gcpaper">${cut}</div></div>
-        <p class="pwin-note">The game's Crossbow page. Gems with the <img src="${UI}upgrade-plus.webp" alt="+" style="height:1em"> are the ones this build cuts, with the act you first need them. The numeral is the Uncut Skill Gem level you need.</p>`, "gemcut")}</div>` : ""}`;
+        <p class="pwin-note">The game's Crossbow page. Gems with the <img src="${UI}upgrade-plus.webp" alt="+" style="height:1em"> are the ones this build cuts, with the act you first need them. The numeral is the Uncut Skill Gem level you need.${(() => { const all = new Set(GC.tiers.flatMap((t) => t[1])); const other = [...new Set(G.acts.flatMap((x) => x.gems.map((g) => g[0])))].filter((n) => !all.has(n)); return other.length ? ` Not on this page: ${other.filter((n) => n !== "Supporting Fire").map(esc).join(", ")} are cut from other categories, and Supporting Fire comes from the Tactician, not from a gem.` : ""; })()}</p>`, "gemcut")}</div>` : ""}`;
   }
+  const SKILLSET = new Set(G.acts.flatMap((x) => x.gems.map((g) => g[0])));
   function gemTip(el) {
     const n = el.dataset.gem || el.dataset.cut, row = curActGems().find((g) => g[0] === n);
     const f = firstAct(n), t = el.dataset.tier;
     return `<div class="gtip"><div class="gtip-h">${icon(n, "")}<b>${esc(n)}</b></div>
-      <div class="gtip-row"><span>${el.dataset.sup ? "Support gem" : "Skill gem"}${t ? ` · cut from an Uncut Skill Gem (level ${esc(t)}+)` : ""}</span></div>
+      <div class="gtip-row"><span>${el.dataset.sup ? (SKILLSET.has(n) ? "Skill gem socketed into " + esc(curActGems()[+el.dataset.row][0]) : "Support gem") : "Skill gem"}${t ? ` · cut from an Uncut Skill Gem (level ${esc(t)}+)` : ""}</span></div>
       <div class="gtip-b">${row && row[2] ? `<p>${esc(row[2])}</p>` : ""}${f ? `<p>This build uses it from <b>${esc(f.name)}</b>.</p>` : t ? "<p>Not used by this build.</p>" : ""}
       ${row && row[1].length ? `<p class="gtip-sub">Linked supports</p><div class="gem-sup">${row[1].map((x) => gemChip(x, "sup")).join("")}</div>` : ""}</div></div>`;
   }

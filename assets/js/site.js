@@ -309,7 +309,7 @@
         ]],
         skills: ["Skill Bar", [
           "Which skill goes on which key at the end of the act you're on. Gold-edged slots are new this act.",
-          "<b>set 2</b> means the skill lives on weapon set 2: using it swaps weapons for you.",
+          "The green <b>II</b> badge means the skill lives on weapon set 2: using it swaps weapons for you. The bar is laid out for WASD movement.",
         ]],
         tree: ["Passive Tree", [
           "The real 1.0 passive tree. Gold = taken, orange-red = weapon set 1 points, teal = weapon set 2 points, dashed white = travel nodes.",
