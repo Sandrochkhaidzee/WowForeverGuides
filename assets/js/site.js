@@ -295,6 +295,41 @@
         ["I don't have enough materials.", "Gathering professions collect them as you level. The rest you can buy at the auction house in any big city."],
       ],
     },
+    poe: {
+      how: [
+        "Path of Exile 2 build guides, written for patch 1.0. The tabs along the top are the guide's chapters.",
+        "<b>Leveling</b> goes one step at a time, act by act. <b>Skill Bar</b>, <b>Passive Tree</b>, <b>Gems</b> and <b>Gear</b> follow the act you're on.",
+        "Your place and your ticks are saved in this browser. The Path of Exile page shows where you stopped.",
+      ],
+      tabs: {
+        leveling: ["Leveling", [
+          "The <b>journey strip</b> shows every act and how far you are. Click one to jump there.",
+          "Read the step, do it in game, tick <b>Done</b>, then press <b>Next step</b> (it turns green). <kbd>←</kbd> and <kbd>→</kbd> work too.",
+          "<b>Whole act</b> shows every step of the act as one list instead.",
+        ]],
+        skills: ["Skill Bar", [
+          "Which skill goes on which key at the end of the act you're on. Gold-edged slots are new this act.",
+          "<b>set 2</b> means the skill lives on weapon set 2: using it swaps weapons for you.",
+        ]],
+        tree: ["Passive Tree", [
+          "The real 1.0 passive tree. Gold = taken, orange-red = weapon set 1 points, teal = weapon set 2 points, dashed white = travel nodes.",
+          "Drag to move, scroll or use <b>+</b>/<b>−</b> to zoom, point at a node to read it. <b>Fit my path</b> brings you back.",
+          "Glowing rings are nodes new since the act before. Click a node in the lists below to fly to it.",
+        ]],
+        gear: ["Gear", [
+          "The equipment window with the items the guide's creator wore at the end of the act. Point at or tap a slot to read it.",
+          "You won't find the same items: look for the same kind of mods, in the order listed below the window.",
+        ]],
+        "*": ["This tab", ["Each tab is one part of the guide. <b>Words</b> explains any game word you don't know."]],
+      },
+      keys: [["← →", "Back / next step (Leveling tab)"]],
+      faq: [
+        ["A gem or passive in the guide isn't in my game.", "1.0 renamed some gems (Mirage Archer is now Projected Mirage) and rebuilt the passive tree. Check the <b>1.0 Changes</b> tab. The Passive Tree tab uses the real 1.0 tree, so node names there match the game."],
+        ["What's a travel node?", "A node the guide's planner didn't list but the 1.0 tree needs to connect your path. Take it on the way."],
+        ["Is this guide tested?", "Acts 1 to 4 follow a 1.0 guide that was played through on the new patch. Acts 5 and 6 are new in 1.0 and are marked as not tested yet."],
+        ["My gear doesn't look like this.", "That's fine. The Gear tab shows one example of good-enough items. Look for the same kind of mods: flat damage on the crossbow, rings and gloves, then life and resistances."],
+      ],
+    },
     addons: {
       how: [
         "Addons are free extras that improve the game's interface. You don't need any to play.",
@@ -368,6 +403,37 @@
      are skipped, and every tour ends on the Help dock. */
   const SWITCH = [".wf-nav", "Home and other characters", "Go back to all guides, or switch to another character. You land on the same page for them."];
   const TOURS = {
+    poe: {
+      "": [
+        [".hero-cta", "New to Path of Exile?", "<b>Start here</b> explains the first three steps. <b>Pick a build</b> jumps to the guides."],
+        ["#continue", "Continue your journey", "Guides you've used before. One click takes you back to the act where you stopped."],
+        ["#cards", "Pick your build", "Each card is one build. The row of icons shows its main skills."],
+        ["#patch .facts", "What's new in 1.0", "The full release in four boxes."],
+      ],
+      overview: [
+        [".tabs", "The chapters", "These tabs are the guide's chapters. <b>Leveling</b> is the main one; <b>Words</b> explains any game word."],
+        [".feats", "What's in the guide", "Click any box to open that part. Skill Bar, Passive Tree, Gems and Gear always show the act you're on."],
+        [".meter", "Your progress", "Fills up as you tick steps off in Leveling. It's saved in this browser."],
+      ],
+      leveling: [
+        [".journey", "Your journey", "Every act of the campaign. The bar under each one fills as you tick steps off. Click one to jump there."],
+        [".steptext", "Your current step", "Do this in game. When it's done, tick <b>Done</b>."],
+        ["#nextstep", "Then press Next", "It turns green when the step is ticked. <kbd>→</kbd> works too. Your place is saved."],
+        [".upnext", "Up next", "A peek at the next step, so nothing surprises you."],
+      ],
+      tree: [
+        [".tree-view", "The 1.0 passive tree", "Your path is lit up. Drag to move, scroll to zoom, point at any node to read it."],
+        [".legend", "The colours", "Gold is the main tree, orange-red and teal are weapon set points, dashed white are travel nodes."],
+        ["#ascbox", "Your Ascendancy", "The Tactician's nodes, numbered in the order to take them."],
+      ],
+      gear: [
+        [".inv", "Your equipment", "What the guide's creator wore at the end of this act. Point at a slot to read the item."],
+        [".journey", "Pick an act", "See how the gear grows from Act 1 to Act 4."],
+      ],
+      skills: [
+        [".hudscreen", "Your game screen", "The bottom of your screen with the game's own art: flasks and charms on the left, skills on the right. Point at anything to read it. Gold-edged slots are new this act."],
+      ],
+    },
     home: {
       "": [
         [".hero-cta", "Never played?", "<b>Start here</b> explains the first three steps. <b>Help me choose</b> suggests a class with one question."],
@@ -541,6 +607,11 @@
   /* ---------- first-visit welcome ---------- */
 
   const WELCOME = {
+    poe: document.body.classList.contains("poe-home") ? null : ["Welcome, exile!", "explosive-grenade", "class-tactician", "item-crossbow",
+      `<p>This guide takes your Grenade Mercenary through the Path of Exile 2 campaign, one small step at a time.</p>
+       <ol><li>Read the step in <b>Leveling</b> and do it in game.</li>
+       <li>Tick <b>Done</b> and press <b>Next step</b>. Your place is saved.</li>
+       <li><b>Skill Bar</b>, <b>Passive Tree</b> and <b>Gear</b> always show the act you're on.</li></ol>`],
     guide: ["Welcome, adventurer!", "inv_misc_note_01", "inv_misc_map_01", "ability_dualwield",
       `<p>This guide takes your ${esc(ME ? ME.name : "character")} from level 1 to 60, one small step at a time.</p>
        <ol><li>Read the step on the parchment and do it in game.</li>

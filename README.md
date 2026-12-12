@@ -91,6 +91,58 @@ The **content lives in each character's `data/` folder**: editing a step never t
 Engines tell the shared layer what happened with DOM events (`wf:step`, `wf:tab`, `wf:progress`), so new
 effects can be added in `site.js` without touching the engines.
 
+## Path of Exile section
+
+`poe/` holds Path of Exile 2 build guides, linked from the landing page:
+
+```
+poe/index.html                      list of Path of Exile guides
+poe/poe2-grenade-mercenary.html     Grenade Mercenary (Tactician), patch 1.0
+poe/data/grenade-mercenary.js       that guide's content: acts and steps, gems, skill bar, words, 1.0 changes, sources
+poe/data/grenade-mercenary-tree.js  the build's passive points per act (node ids of the 1.0 tree)
+poe/data/grenade-mercenary-gear.js  the items worn at the end of each act
+assets/js/poe-tree.js               Passive Tree tab: draws the tree on a canvas, ascendancy, tooltips
+assets/poe/tree/                    tree-1_0.js (the 1.0 tree, made by tools/build-poe-tree.js),
+                                    node icon and frame sprites, ascendancy backgrounds
+assets/poe/items/<art>.webp         item art for the Gear tab
+tools/build-poe-tree.js             turns Path of Building's tree data into assets/poe/tree/
+assets/poe/hud/                     the game's own HUD art for the Skill Bar tab (frames, orbs, key caps)
+assets/poe/ui/                      the game's window art: title bar, Inventory, Character, Skills, Gemcutting
+assets/poe/tree/centre-*.webp       the passive tree's centre ring and lit class socket (game art);
+                                    class-<class>.webp is the class art inside it (Path of Building)
+tools/poe-bundles.mjs               reads the PoE2 install's Bundles2 archive to pull art like the HUD
+assets/js/poe.js                    draws a guide's data into its tabs; saves ticks per guide
+assets/css/poe.css                  the darker, ember-red look for these pages (hub page also uses home.css)
+assets/js/poe-builds.js             BUILD REGISTRY: one entry per guide; the hub's cards come from it
+assets/js/poe-home.js               hub page: build cards, "Continue your journey"
+assets/poe/icons/<name>.webp        skill, support, class and item art from the game
+```
+
+Icons are the game's own art. A gem's icon file is its name without the tier, in lower case with
+dashes: `Multishot II` → `multishot.webp`. Pull new art from the game install with `tools/poe-bundles.mjs`
+(`art/2dart/skillicons/<internal name>.dds`, item art under `art/2ditems/`). The internal name often differs
+from the gem's name: its poe2db page (`https://poe2db.tw/us/<Gem_Name>`) shows it in the gem picture's file
+name (Armour Piercing Rounds → `RapidShotPhysical`). Flask art is three images side by side (glass, mask,
+liquid): put the liquid behind the glass. A missing icon just doesn't show; nothing breaks.
+
+### Passive tree
+
+The tree comes from Path of Building for PoE2, which publishes each patch's tree in
+`src/TreeData/<ver>/` on GitHub (`tree.lua`, `skills.webp`, `frame.webp`, `background-<class>.webp`).
+Download that folder's files, then:
+
+```
+node tools/build-poe-tree.js "<folder with tree.lua>" 1_0 Mercenary
+```
+
+It writes `assets/poe/tree/tree-1_0.js` (every node of the main tree plus that class's ascendancies, with the
+class's own version of nodes it shares with another class) and copies the sprites. A build's points per act go
+in `poe/data/<build>-tree.js` as node ids. Nodes the 1.0 tree needs to connect the path but a build planner left
+out are listed as `bridges` and shown as **travel nodes**.
+
+To add a build, copy the data files and the page, point the page at the new data file, and add an entry
+to `assets/js/poe-builds.js`. Mark anything not confirmed for the current patch with `unsure` on its act.
+
 ## Adding a character
 
 See [docs/ADDING-A-CHARACTER.md](docs/ADDING-A-CHARACTER.md). In short: copy a character folder,
