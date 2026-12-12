@@ -20,7 +20,7 @@ window.POE_BUILDS = [
     glow: "rgba(224, 135, 74, .35)",
     orb: "radial-gradient(circle at 40% 35%, #6b3218, #150805 75%)",
     difficulty: 2,
-    blurb: "Fire volleys of grenades from a crossbow, call in an artillery squad to burn the screen, and let two Mortar Cannons throw grenades for you on bosses.",
+    blurb: "Fire grenades from a crossbow, call in an artillery squad to burn the screen, and let two Mortar Cannons throw grenades for you on bosses.",
     perks: ["Big area damage from Act 1", "No critical hits needed", "Tested on 1.0 for Acts 1–4"],
     page: "poe2-grenade-mercenary.html",
   },
