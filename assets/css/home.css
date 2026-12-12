@@ -292,8 +292,13 @@ noscript p { text-align: center; color: #ff8d6b; }
 /* link to the Path of Exile section */
 .poe-link .frame-body { padding-top: 18px; }
 .poe-link .wowbtn { display: inline-block; margin: 4px 8px 4px 0; text-decoration: none; }
-.poe-teaser { display: flex; gap: 16px; align-items: center; }
-.poe-teaser p { margin: 0 0 6px; }
-.poe-port { flex: none; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 0 0 2px #000, 0 0 16px rgba(224, 135, 74, .45); }
+.poe-lead { margin: 0 0 12px; }
+.poe-list { display: grid; gap: 8px; margin-bottom: 10px; }
+.poe-row { display: flex; gap: 14px; align-items: center; padding: 8px 12px; border: 1px solid var(--gold-dark); border-radius: 6px; background: rgba(0, 0, 0, .25); color: inherit; text-decoration: none; transition: border-color .15s, background .15s; }
+.poe-row:hover, .poe-row:focus-visible { border-color: var(--gold); background: rgba(224, 135, 74, .08); }
+.poe-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.poe-txt small { opacity: .75; }
+@media (max-width: 560px) { .poe-row .poe-skills { display: none; } }
+.poe-port { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); box-shadow: 0 0 0 2px #000, 0 0 16px rgba(224, 135, 74, .45); }
 .poe-skills { display: flex; gap: 6px; }
 .poe-skills img { width: 36px; height: 36px; border: 2px solid var(--gold-dark); border-radius: 4px; box-shadow: 0 0 0 1px #000; }
