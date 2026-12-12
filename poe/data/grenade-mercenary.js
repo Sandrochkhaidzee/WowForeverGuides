@@ -235,7 +235,7 @@ window.POE_GUIDE = {
   ],
 
   quests: [
-    ["Act 2 · Valley of the Titans", "Medallion: 30% increased Charm Charges gained, or +1 Charm Slot"],
+    ["Act 2 · Valley of the Titans", "The two relics on the altar: +1 Charm Slot, plus 30% increased Charm Charges gained or 30% increased Charm Effect Duration"],
     ["Act 3 · The Venom Crypts", "Venom Draught: 25% increased Mana Regeneration Rate"],
     ["Act 4 · Abandoned Prison", "Goddess of Justice: 30% increased Mana Recovery from Flasks"],
     ["Act 4 · Halls of the Dead", "Tawhoa's / Tasalio's / Ngamahu's Test: +5 Dexterity, Intelligence or Strength"],
@@ -280,7 +280,21 @@ window.POE_GUIDE = {
   },
 
 
-  /* game words, for the Words tab */
+  /* game words, for the list at the bottom of the Overview tab */
+  /* text the engine uses for this build */
+  ui: {
+    // weapon set II (the Gear tab's II tab). Explosive Shot and Fragmentation Rounds need a crossbow (1.0 gem data),
+    // so set II is a second crossbow; the guide names none, so it's the one you just replaced.
+    set2gear: {
+      a1: { weapon: { base: "Any second crossbow", icon: "2HCrossbow03", twoHand: 1, note: "Fragmentation Rounds needs a crossbow on this set. Any crossbow works: when you find a better one for set I, the old one goes here." },
+        note: "A second crossbow for <b>Fragmentation Rounds</b>: freeze with Permafrost Bolts on set I, then press Fragmentation Rounds and it swaps for you. In 1.0 ammo reloads in the background while you use the other set." },
+      a2: { weapon: { base: "Sturdy Crossbow (your old one)", icon: "2HCrossbow03", twoHand: 1, lvl: 10, note: "Explosive Shot needs a crossbow on this set. Use the one you replaced: the guide doesn't name one. Don't spend currency on it." },
+        note: "A second crossbow for <b>Explosive Shot</b>, which blows up your grenades early. Pressing it swaps to this set for you; swap back to throw grenades." },
+      all: { weapon: { base: "Varnished Crossbow (your old one)", icon: "2HCrossbow04", twoHand: 1, lvl: 16, note: "Keep your old crossbow here when the Bombard Crossbow goes on set I. Explosive Shot only needs a crossbow; the guide doesn't name one." },
+        note: "A second crossbow for <b>Explosive Shot</b>, which blows up your grenades early. Pressing it swaps to this set for you. Your set II passive points (from Act 4: +1 maximum Ballista Totem) count while this set is in your hands." },
+    },
+  },
+
   words: [
     ["Ascendancy", "Your class's specialisation. You unlock it at your first Ascendancy trial (Act 2) and get 2 points per trial. This build picks the Tactician."],
     ["Attribute node", "A small passive that gives +5 to Strength, Dexterity or Intelligence: you pick one when you take it. The Passive Tree tab shows which the guide picked."],

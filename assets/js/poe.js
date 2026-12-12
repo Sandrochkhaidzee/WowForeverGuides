@@ -5,7 +5,7 @@
    and POE_GEAR (items per act).
 
    Like the WoW guides, one place in the guide (an act and a step)
-   drives everything: Skill Bar, Passive Tree and Gear all show the
+   drives everything: Skills & Gems, Passive Tree and Gear all show the
    act you're on. Ticks, the open tab and your place are saved per
    guide in the browser.
    ========================================================= */
@@ -15,6 +15,16 @@
   const G = window.POE_GUIDE;
   if (!G) return;
   const GEAR = window.POE_GEAR || {};
+  /* build-specific words and pictures; the defaults are the Grenade Mercenary's */
+  const UIX = Object.assign({
+    set1: "Weapon set 1 points (grenades)", set2: "Weapon set 2 points (Explosive Shot, ballistas)",
+    swap: null, gearTip: "To compare two crossbows, equip each one and look at your grenade's damage on the skill page. Count the extra grenades and runes.",
+    changesLead: "From the official 1.0.0 patch notes, only what matters to a grenade Mercenary.",
+    sourcesLead: "1.0 came out on December 11, 2026. This guide was put together on " + G.checked + ". Very few guides had been updated for 1.0 by then: Maxroll archived its grenade guide because of the 1.0 grenade changes, and most others were written for early access.",
+    end: "Keep your Act 4 setup into maps and watch for 1.0 guide updates.",
+    feat: {}, type: {}, weapon: null, offhand: null,
+  }, G.ui || {});
+  const CLS = G.cls || "Mercenary";
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -23,8 +33,12 @@
   const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
   const state = Object.assign({ tab: "overview", act: G.acts[0].id, step: {}, view: "step", done: {} }, load());
   state.step = state.step || {};
-  const TABS = ["overview", "leveling", "skills", "tree", "gems", "gear", "combat", "words", "changes", "sources"];
-  const fromHash = () => { const h = location.hash.slice(1); if (TABS.includes(h)) state.tab = h; };
+  const TABS = ["overview", "leveling", "skills", "tree", "gear"];
+  /* the old tabs live on as sections of the merged ones; their links still work */
+  const ALIAS = { gems: ["skills", "sec-gems"], combat: ["skills", "sec-combat"], words: ["overview", "sec-words"], changes: ["overview", "sec-changes"], sources: ["overview", "sec-sources"] };
+  let jumpTo = null;
+  const goTab = (h) => { if (ALIAS[h]) { state.tab = ALIAS[h][0]; jumpTo = ALIAS[h][1]; } else if (TABS.includes(h)) state.tab = h; };
+  const fromHash = () => goTab(location.hash.slice(1));
   fromHash();
 
   /* ---------- icons: assets/poe/icons/<slug>.webp, slug = gem name without its tier ---------- */
@@ -55,12 +69,13 @@
   const curAct = () => actOf(state.act);
   const actIdx = () => G.acts.indexOf(curAct());
   const prevAct = () => G.acts[actIdx() - 1] || null;
-  const dataAct = (id) => (id === "a56" ? "a4" : id);          // Acts 5-6 reuse the Act 4 tree/gear/bar
+  // Acts 5-6 reuse the Act 4 tree/gear/bar unless the build has its own
+  const dataAct = (id) => (id === "a56" && !((window.POE_BUILD_TREE || {}).a56 || (G.skillbar || {}).a56) ? "a4" : id);
   const stepOf = (a) => Math.min(state.step[a.id] || 0, a.todo.length - 1);
   const ticked = (a) => a.todo.filter((_, i) => state.done[a.id + ":" + i]).length;
   const TYPE = {
-    gem: ["Gems", "item-uncut"], tree: ["Passive tree", null], ascend: ["Ascendancy", "class-tactician"],
-    gear: ["Gear", "item-crossbow"], tip: ["How to play", "node-tactician"],
+    gem: ["Gems", "item-uncut"], tree: ["Passive tree", null], ascend: ["Ascendancy", UIX.type.ascend || "class-tactician"],
+    gear: ["Gear", UIX.type.gear || "item-crossbow"], tip: ["How to play", UIX.type.tip || "node-tactician"],
   };
   const typeOf = (a, i) => ((G.stepTypes || {})[a.id] || [])[i] || "tip";
   const badge = (t) => {
@@ -86,14 +101,6 @@
     const acts = G.acts.filter((a) => a.todo.length);
     const total = acts.reduce((n, a) => n + a.todo.length, 0);
     const done = acts.reduce((n, a) => n + ticked(a), 0);
-    const feats = [
-      ["leveling", "item-uncut", "Leveling", "One step at a time, act by act, with ticks."],
-      ["skills", "explosive-grenade", "Skill Bar", "Which skill goes on which key, each act."],
-      ["tree", null, "Passive Tree", "The real 1.0 tree with your path lit up."],
-      ["gear", "item-crossbow", "Gear", "The items worn at the end of each act."],
-      ["gems", "multishot", "Gems", "Every skill and its support gems."],
-      ["combat", "war-banner", "Bosses & Clear", "Boss order and how to clear packs."],
-    ];
     return `
       <div class="frame"><div class="frame-title">The build in short</div><div class="frame-body">
         ${G.summary.map((p) => `<p>${p}</p>`).join("")}
@@ -106,10 +113,7 @@
         <p class="hint">${done} of ${total} leveling steps ticked off · you're in <b>${esc(curAct().name)}</b>. Saved in this browser.</p>
         <p class="foot"><button type="button" class="wowbtn" data-go="leveling">${done ? "Continue leveling ›" : "Start leveling ›"}</button></p>
       </div></div>
-      <div class="frame"><div class="frame-title">What's in this guide</div><div class="frame-body">
-        <div class="feats">${feats.map(([tab, ic, t, d]) => `<button type="button" class="feat" data-go="${tab}">
-          <span class="feat-ico">${ic ? img(ic, "") : window.PoeTree ? window.PoeTree.iconHTML(58714, "nico big") : ""}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>
-      </div></div>`;
+      ${changes()}${words()}${sources()}`;
   }
 
   /* ---------- Leveling: one step at a time (or the whole act) ---------- */
@@ -146,7 +150,7 @@
     const i = stepOf(a), k = a.id + ":" + i, t = typeOf(a, i);
     const last = i === a.todo.length - 1, lastAct = idx === G.acts.length - 1;
     const next = !last ? [a, i + 1] : !lastAct ? [G.acts[idx + 1], 0] : null;
-    const linkTo = { gem: "gems", tree: "tree", ascend: "tree", gear: "gear" }[t];
+    const linkTo = { gem: "skills", tree: "tree", ascend: "tree", gear: "gear" }[t];
     return `${head}
       <div class="frame stepcard"><div class="frame-title">${esc(a.name)} · ${esc(a.levels)}</div><div class="frame-body">
         ${i === 0 ? `<p class="lead"><b>Goal of this act:</b> ${esc(a.goal)}</p>` : ""}
@@ -155,12 +159,12 @@
           <span class="dots" aria-hidden="true">${a.todo.map((_, j) => `<i class="${j === i ? "on" : ""} ${state.done[a.id + ":" + j] ? "done" : ""}"></i>`).join("")}</span></div>
         <div class="steptext">${a.todo[i]}</div>
         <label class="stepdone"><input type="checkbox" data-k="${k}" ${state.done[k] ? "checked" : ""}><span>Done</span></label>
-        ${linkTo ? `<p class="hint">See it on the <a href="#${linkTo}" data-go="${linkTo}">${{ gems: "Gems", tree: "Passive Tree", gear: "Gear" }[linkTo]}</a> tab.</p>` : ""}
+        ${linkTo ? `<p class="hint">See it on the <a href="#${linkTo}" data-go="${linkTo}">${{ skills: "Skills & Gems", tree: "Passive Tree", gear: "Gear" }[linkTo]}</a> tab.</p>` : ""}
         <div class="stepnav">
           <button type="button" class="wowbtn alt" data-step="-1" ${i === 0 && idx === 0 ? "disabled" : ""}>‹ Back</button>
           <button type="button" class="wowbtn ${state.done[k] ? "go" : ""}" id="nextstep" data-step="1" ${!next ? "disabled" : ""}>${last && !lastAct ? `On to ${esc(G.acts[idx + 1].name)} ›` : "Next step ›"}</button>
         </div>
-        ${next ? `<p class="upnext"><span>Up next</span> ${badge(typeOf(next[0], next[1]))} ${next[0].todo[next[1]].replace(/<[^>]+>/g, "").slice(0, 110)}${next[0].todo[next[1]].length > 110 ? "…" : ""}</p>` : `<p class="upnext"><span>That's the campaign</span> Keep your Act 4 setup into maps and watch for 1.0 guide updates.</p>`}
+        ${next ? `<p class="upnext"><span>Up next</span> ${badge(typeOf(next[0], next[1]))} ${next[0].todo[next[1]].replace(/<[^>]+>/g, "").slice(0, 110)}${next[0].todo[next[1]].length > 110 ? "…" : ""}</p>` : `<p class="upnext"><span>That's the campaign</span> ${UIX.end}</p>`}
         ${actInfo}
       </div></div>`;
   }
@@ -189,7 +193,7 @@
   function skills() {
     const a = curAct(), bar = (G.skillbar || {})[dataAct(a.id)];
     const prev = prevAct() && (G.skillbar || {})[dataAct(prevAct().id)];
-    if (!bar) return journey() + `<div class="frame"><div class="frame-body"><p>No skill bar for this act.</p></div></div>`;
+    if (!bar) return journey() + `<div class="frame"><div class="frame-body"><p>No skill bar for this act.</p></div></div>` + gems() + combat();
     const set = GEAR[dataAct(a.id)] || {};
     const before = {};
     if (prev) prev.keys.forEach(([k, sk]) => { before[k] = sk; });
@@ -208,7 +212,7 @@
       return `<button type="button" class="hf" style="${at(x1, y1, x2, y2)}" data-hud="item" data-slot="${k}" aria-label="Flask ${key}">${it ? `<img src="${ITEM_URL}${it.icon}.webp" alt="${esc(it.base)}">` : ""}</button>${cap((x1 + x2) / 2, y2, key)}`; };
     const charm = ([k, [x1, y1, x2, y2]], i) => { const it = set[k];
       return `<button type="button" class="hc" style="${at(x1, y1, x2, y2)}" data-hud="item" data-slot="${k}" aria-label="Charm ${i + 1}"><img src="${it ? ITEM_URL + it.icon + ".webp" : HUD + "charm-cover" + (i + 1) + ".webp"}" alt="${it ? esc(it.base) : "empty charm slot"}" class="${it ? "" : "cover"}"></button>`; };
-    return `${journey()}${follows("Your skill bar, flasks and charms")}
+    return `${journey()}${follows("Your skill bar, gems and boss fights")}
       <div class="frame"><div class="frame-title">Your screen · ${esc(a.name)}</div><div class="frame-body">
         <p class="lead">This is the bottom of your game screen at the end of ${esc(a.name)}. Point at or tap anything on it to see what goes there.</p>
         <div class="hudscreen">
@@ -232,15 +236,17 @@
         <div id="hudtip" class="hudtip" role="tooltip" hidden></div>
         ${bar.buffs.length ? `<h3>Always on (Spirit)</h3><div class="buffs">${bar.buffs.map((b) => `<span class="gem skill">${icon(b)}${esc(b)}</span>`).join("")}</div><p class="hint">Persistent buffs don't go on a key: turn them on once in the skill panel and they stay on.</p>` : ""}
         ${changed.length ? `<h3>New on your bar this act</h3><ul class="changes">${changed.map(([k, sk]) => `<li class="new"><span class="tag">${esc(k)}</span><span>${icon(sk, "pi")} <b>${esc(sk)}</b>${before[k] ? ` replaces ${esc(before[k])}` : ""}${gemsOf[sk] && gemsOf[sk].length ? ` · link ${gemsOf[sk].map(esc).join(", ")}` : ""}</span></li>`).join("")}</ul>` : ""}
-        <p class="tipbox">The keys are a suggestion: the 1.0 guide doesn't fix them. This layout is for <b>WASD movement</b>: you walk with W A S D, so left click is free and gets Explosive Grenade, the skill you press most. Q E R T F don't clash with WASD. A skill with the green <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> badge lives on weapon set 2: pressing it swaps weapons for you. Charms have no key: they fire by themselves.</p>
-      </div></div>`;
+        <p class="tipbox">${G.barNote || `The keys are a suggestion: the 1.0 guide doesn't fix them. This layout is for <b>WASD movement</b>: you walk with W A S D, so left click is free and gets Explosive Grenade, the skill you press most. Q E R T F don't clash with WASD. A skill with the green <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> badge lives on weapon set 2: pressing it swaps weapons for you.`} Charms have no key: they fire by themselves.</p>
+      </div></div>
+      <div id="sec-gems">${gems()}</div>
+      <div id="sec-combat">${combat()}</div>`;
   }
   function hudTip(el) {
     const box = $("#hudtip"); if (!box || !el) return;
     $$(".hudscreen [data-hud]").forEach((x) => x.classList.toggle("sel", x === el));
     const t = el.dataset.hud;
     let html;
-    if (t === "swap") html = `<div class="itip"><div class="itip-h">Weapon Set Swap</div><div class="itip-b"><p>Swaps between <b>weapon set I</b> (grenades) and <b>weapon set II</b> (Explosive Shot${curAct().id !== "a1" ? ", ballista passives" : ""}).</p><p>Skills with the <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> badge swap for you when you press them.</p></div></div>`;
+    if (t === "swap") html = `<div class="itip"><div class="itip-h">Weapon Set Swap</div><div class="itip-b"><p>${UIX.swap || `Swaps between <b>weapon set I</b> (grenades) and <b>weapon set II</b> (Explosive Shot${curAct().id !== "a1" ? ", ballista passives" : ""}).`}</p><p>Skills with the <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> badge swap for you when you press them.</p></div></div>`;
     else if (t === "item") {
       const it = (GEAR[dataAct(curAct().id)] || {})[el.dataset.slot];
       const label = { flask1: "Life Flask · key 1", flask2: "Mana Flask · key 2" }[el.dataset.slot] || "Charm · triggers by itself";
@@ -281,6 +287,8 @@
     const nd = window.PoeTree.node;
     const notables = [...new Set(all)].filter((i) => nd(i) && ["notable", "keystone", "jewel"].includes(nd(i).k));
     const fresh = notables.filter((i) => !had.has(i));
+    const now = new Set(all);
+    const gone = [...had].filter((i) => !now.has(i) && nd(i) && !["start", "ascstart"].includes(nd(i).k));
     const attrs = { str: 0, dex: 0, int: 0 };
     Object.values(BT.attr || {}).forEach((x) => { attrs[x] = (attrs[x] || 0) + 1; });
     const where = (i) => (BT.set1.includes(i) && !BT.main.includes(i) ? "set1" : BT.set2.includes(i) && !BT.main.includes(i) ? "set2" : (BT.bridges || []).includes(i) ? "travel" : "main");
@@ -297,12 +305,13 @@
         </div>
         <div id="treebox"></div>
         <div class="legend">
-          <span><i class="lg main"></i>Taken</span><span><i class="lg set1"></i>Weapon set 1 points (grenades)</span>
-          <span><i class="lg set2"></i>Weapon set 2 points (Explosive Shot, ballistas)</span><span><i class="lg travel"></i>Travel node</span>
+          <span><i class="lg main"></i>Taken</span><span><i class="lg set1"></i>${esc(UIX.set1)}</span>
+          <span><i class="lg set2"></i>${esc(UIX.set2)}</span>${(BT.bridges || []).length ? `<span><i class="lg travel"></i>Travel node</span>` : ""}
           ${p ? `<span><i class="lg newring"></i>New since ${esc(p.name)}</span>` : ""}
         </div>
         ${(BT.bridges || []).length ? `<p class="hint"><b>Travel nodes</b> are points the guide's planner didn't list but the 1.0 tree needs to connect the path. 1.0 moved a few links; take them on the way.</p>` : ""}
         ${fresh.length ? `<h3>New big nodes this act</h3>${nlist(fresh)}` : ""}
+        ${gone.length ? `<h3>Refunded this act (${gone.length})</h3><p class="hint">The guide takes these back out. Refunding passive points costs gold.</p><ul class="nlist">${gone.map((i) => `<li><span class="gone">${window.PoeTree.iconHTML(i)}<span><b>${esc(nd(i).n)}</b><small>${esc(nd(i).s.join(" · "))}</small></span></span></li>`).join("")}</ul>` : ""}
         <details class="more" ${fresh.length ? "" : "open"}><summary>Every big node you have by the end of ${esc(a.name)} (${notables.length})</summary>${nlist(notables)}</details>
       </div></div>
       <div class="frame"><div class="frame-title">Ascendancy: ${esc(A.name)}</div><div class="frame-body">
@@ -311,15 +320,15 @@
           <div>
             ${BT.asc.length ? "" : `<p class="unsure">You do your first Ascendancy trial in Act 2. No points yet in ${esc(a.name)}.</p>`}
             <ol class="rot">${A.order.map(([when, n, ic, t]) => `<li><span class="slot">${img(ic, "big")}</span><div><small class="when">${esc(when)}</small><b>${esc(n)}</b><p>${esc(t)}</p></div></li>`).join("")}</ol>
-            <p class="hint">In the game data these nodes are called <b>Unleash Hell!</b> (grants Supporting Fire) and <b>A Solid Plan</b>. Numbers on the picture show the order.</p>
+            <p class="hint">${A.hint || "In the game data these nodes are called <b>Unleash Hell!</b> (grants Supporting Fire) and <b>A Solid Plan</b>. Numbers on the picture show the order."}</p>
           </div>
         </div>
-        <h3>Other Mercenary ascendancies</h3>
+        <h3>Other ${esc(CLS)} ascendancies</h3>
         <ul class="others">${A.others.map(([n, ic, t]) => `<li>${img(ic, "asc-port sm")}<div><b>${esc(n)}</b><p>${esc(t)}</p></div></li>`).join("")}</ul>
       </div></div>
       <div class="frame"><div class="frame-title">How to spend your points</div><div class="frame-body">
         <ul>${G.passives.map((x) => `<li>${x}</li>`).join("")}</ul>
-        <h3>Quest rewards worth taking</h3>
+        <h3>${esc(G.questsTitle || "Quest rewards worth taking")}</h3>${G.questsLead ? `<p>${esc(G.questsLead)}</p>` : ""}
         <dl class="defs">${G.quests.map(([w, t]) => `<dt>${esc(w)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
       </div></div>`;
   }
@@ -376,19 +385,19 @@
             <span class="gcsq"><img class="sq" src="${UI}gem-square.webp" alt="">${icon(n, "g")}${mine ? `<img class="plus" src="${UI}upgrade-plus.webp" alt="used by this build">` : ""}</span>
             <b>${esc(n)}</b>${f ? `<small>${esc(f.name)}</small>` : ""}</button>`; }).join("")}</div>
       </div>`).join("") : "";
-    return `${journey()}${follows("The gem setup")}
+    return `
       <div class="wins one">
       ${pwin("Skills", `<div class="skhead">Gems at the end of ${esc(a.name)}</div>
         <div class="skrows">${rows}</div>
         <p class="pwin-note">The big socket is the skill gem, the small ones are its support gems. Point at or tap a gem to read it. <img src="${HUD}set2.webp" alt="II" style="height:1.1em;vertical-align:-2px"> means the skill lives on weapon set 2.</p>`, "skills")}
       </div>
       <div class="frame"><div class="frame-title">Spirit</div><div class="frame-body">
-        <p>${a.id === "a1" || a.id === "a2" ? "Only War Banner (30 Spirit) so far. In Act 3 you add Projected Mirage (60) and Time of Need (30): 120 in all." : "War Banner 30, Time of Need 30, Projected Mirage 60: 120 Spirit from Act 3 on."} The Tactician's <b>A Solid Plan</b> (50% less reservation, 2nd trial in Act 3) is what makes room for Time of Need.</p>
+        <p>${G.spiritText ? esc(G.spiritText[a.id] || G.spiritText[dataAct(a.id)] || G.spiritText.a3 || "") : `${a.id === "a1" || a.id === "a2" ? "Only War Banner (30 Spirit) so far. In Act 3 you add Projected Mirage (60) and Time of Need (30): 120 in all." : "War Banner 30, Time of Need 30, Projected Mirage 60: 120 Spirit from Act 3 on."} The Tactician's <b>A Solid Plan</b> (50% less reservation, 2nd trial in Act 3) is what makes room for Time of Need.`}</p>
       </div></div>
       ${GC ? `<div class="wins one">${pwin("Gemcutting", `<div class="gcsub">Skill Gems · ${esc(GC.category)}</div>
-        <div class="gcwrap"><div class="gctabs"><span class="gctab on"><img src="${UI}cat-crossbow.webp" alt="">${esc(GC.category)}</span></div>
+        <div class="gcwrap"><div class="gctabs"><span class="gctab on">${GC.category === "Crossbow" ? `<img src="${UI}cat-crossbow.webp" alt="">` : ""}${esc(GC.category)}</span></div>
         <div class="gcpaper">${cut}</div></div>
-        <p class="pwin-note">The game's Crossbow page. Gems with the <img src="${UI}upgrade-plus.webp" alt="+" style="height:1em"> are the ones this build cuts, with the act you first need them. The numeral is the Uncut Skill Gem level you need.${(() => { const all = new Set(GC.tiers.flatMap((t) => t[1])); const other = [...new Set(G.acts.flatMap((x) => x.gems.map((g) => g[0])))].filter((n) => !all.has(n)); return other.length ? ` Not on this page: ${other.filter((n) => n !== "Supporting Fire").map(esc).join(", ")} are cut from other categories, and Supporting Fire comes from the Tactician, not from a gem.` : ""; })()}</p>`, "gemcut")}</div>` : ""}`;
+        <p class="pwin-note">${GC.partial ? `This build's ${esc(GC.category)} gems, by the Uncut Skill Gem level you need (the numeral). The game's page has more gems than this. ${esc(GC.elsewhere || "")}</p>` : `The game's Crossbow page. Gems with the <img src="${UI}upgrade-plus.webp" alt="+" style="height:1em"> are the ones this build cuts, with the act you first need them. The numeral is the Uncut Skill Gem level you need.${(() => { const all = new Set(GC.tiers.flatMap((t) => t[1])); const other = [...new Set(G.acts.flatMap((x) => x.gems.map((g) => g[0])))].filter((n) => !all.has(n)); return other.length ? ` Not on this page: ${other.filter((n) => n !== "Supporting Fire").map(esc).join(", ")} are cut from other categories, and Supporting Fire comes from the Tactician, not from a gem.` : ""; })()}</p>`}`, "gemcut")}</div>` : ""}`;
   }
   const SKILLSET = new Set(G.acts.flatMap((x) => x.gems.map((g) => g[0])));
   function gemTip(el) {
@@ -414,11 +423,12 @@
     charm1: [372, 629, 451, 706], charm2: [453, 629, 532, 706], charm3: [534, 629, 612, 706] };
   const rarity = (it) => (!it ? "" : /Flask/.test(it.base) ? "magic" : it.mods.length >= 3 ? "rare" : it.mods.length ? "magic" : "normal");
   function itemTip(it, label) {
-    const r = rarity(it);
-    return `<div class="itip ${r}"><div class="itip-h">${r === "rare" ? "Rare " : r === "magic" ? "Magic " : ""}${esc(it.base)}</div>
+    const r = it.aim ? "normal" : rarity(it);
+    return `<div class="itip ${r}"><div class="itip-h">${it.aim ? "Aim for: " : r === "rare" ? "Rare " : r === "magic" ? "Magic " : ""}${esc(it.base)}</div>
       <div class="itip-b"><p class="itip-slot">${esc(label)}</p>
       ${it.lvl ? `<p>Requires <b>Level ${esc(it.lvl)}</b>${it.ilvl ? ` · Item level ${esc(it.ilvl)}` : ""}</p>` : ""}
-      <hr>${it.mods.length ? it.mods.map((m) => { const c = /^\[(\w+)\]\s*/.exec(m); return `<p class="mod ${c ? c[1] : ""}">${esc(m.replace(/^\[\w+\]\s*/, ""))}${c ? ` <small>(${esc(c[1])})</small>` : ""}</p>`; }).join("") : "<p class=\"mod\">No modifiers</p>"}</div></div>`;
+      ${it.note ? `<hr><p class="mod">${esc(it.note)}</p>` : ""}
+      ${it.note && !it.mods.length ? "" : `<hr>${it.mods.length ? it.mods.map((m) => { const c = /^\[(\w+)\]\s*/.exec(m); return `<p class="mod ${c ? c[1] : ""}">${esc(m.replace(/^\[\w+\]\s*/, ""))}${c ? ` <small>(${esc(c[1])})</small>` : ""}</p>`; }).join("") : "<p class=\"mod\">No modifiers</p>"}`}</div></div>`;
   }
   /* add up what the gear's mods give (the item data has no base armour/evasion, so those show mods only) */
   function gearStats(set) {
@@ -432,25 +442,49 @@
       it.mods.forEach((m0) => { const m = m0.replace(/^\[\w+\]\s*/, ""); rules.forEach(([re, keys]) => { const r = re.exec(m); if (r) keys.forEach((k2) => { s[k2] += +r[1]; }); }); }); });
     return s;
   }
+  /* the guide's own target for a slot the planner left empty (the bow and quiver for the Deadeye) */
+  const aimFor = (k, id) => {
+    const W = UIX.weapon, o = k === "weapon" && W ? W[id] || W[dataAct(id)] || W.a4 : k === "offhand" ? UIX.offhand : null;
+    return o ? Object.assign({ aim: 1, mods: [] }, o) : null;
+  };
+  /* weapon set II: what the guide puts there (POE_GUIDE.ui.set2gear, per act or "all"); without it the set tabs are only pictures */
+  const set2For = (id) => { const S = UIX.set2gear; return S ? S[id] || S[dataAct(id)] || S.all || null : null; };
+  const wsetOn = () => (state.wset === 2 && set2For(curAct().id) ? 2 : 1);
+  const slotItem = (set, k) => {
+    if (wsetOn() === 2 && (k === "weapon" || k === "offhand")) { const o = set2For(curAct().id)[k]; return o ? Object.assign({ aim: 1, mods: [] }, o) : null; }
+    return set[k] || aimFor(k, curAct().id);
+  };
+  const slotLabel = (k) => { const l = (SLOTS.find((x) => x[0] === k) || [])[1] || ""; return wsetOn() === 2 && (k === "weapon" || k === "offhand") ? "Weapon set II · " + l : l; };
   function inventoryWin(set, changed) {
-    const slot = (k) => { const it = set[k], label = (SLOTS.find((x) => x[0] === k) || [])[1];
-      if (k === "offhand") return set.weapon ? `<span class="ib ghost" style="${place(IW, IH, INV.offhand)}" title="Crossbows use both hands"><img src="${ITEM_URL}${set.weapon.icon}.webp" alt=""></span>` : "";
+    const ws = wsetOn(), s2 = set2For(curAct().id);
+    const slot = (k) => { const it = slotItem(set, k), label = slotLabel(k);
+      const w = ws === 1 ? set.weapon || aimFor("weapon", curAct().id) : s2 && s2.weapon && s2.weapon.twoHand ? s2.weapon : null;
+      if (k === "offhand" && !it) return w ? `<span class="ib ghost" style="${place(IW, IH, INV.offhand)}" title="${esc((ws === 2 && typeof w.twoHand === "string" ? w.twoHand : "") || UIX.twoHand || "Crossbows use both hands")}"><img src="${ITEM_URL}${w.icon}.webp" alt=""></span>` : "";
       if (!it) return /charm/.test(k) ? `<span class="ib" style="${place(IW, IH, INV[k])}"><img class="cover" src="${UI}charm-blocker.webp" alt="empty charm slot"></span>` : "";
-      return `<button type="button" class="ib ${rarity(it)} ${changed.includes(k) ? "new" : ""}" style="${place(IW, IH, INV[k])}" data-inv="${k}" aria-label="${esc(label)}: ${esc(it.base)}"><img src="${ITEM_URL}${it.icon}.webp" alt=""></button>`; };
+      return `<button type="button" class="ib ${it.aim ? "aim" : rarity(it)} ${changed.includes(k) && !(ws === 2 && (k === "weapon" || k === "offhand")) ? "new" : ""}" style="${place(IW, IH, INV[k])}" data-inv="${k}" aria-label="${esc(label)}: ${esc(it.base)}"><img src="${ITEM_URL}${it.icon}.webp" alt=""></button>`; };
     return pwin("Inventory", `<div class="invart" style="aspect-ratio:${IW}/${IH}">
         <img class="bg" src="${UI}inventory-bg.webp" alt="">
-        <img class="settab" src="${UI}set1-tab.webp" style="${place(IW, IH, [128, 40, 164, 71])}" alt="weapon set I">
-        <img class="settab off" src="${UI}set2-tab.webp" style="${place(IW, IH, [168, 40, 204, 71])}" alt="weapon set II">
+        ${s2 ? [1, 2].map((n) => `<button type="button" class="settab ${ws === n ? "" : "off"}" data-wset="${n}" style="${place(IW, IH, n === 1 ? [128, 40, 164, 71] : [168, 40, 204, 71])}" aria-pressed="${ws === n}" aria-label="Show weapon set ${n === 1 ? "I" : "II"}" title="Show weapon set ${n === 1 ? "I" : "II"}"><img src="${UI}set${n}-tab.webp" alt=""></button>`).join("")
+          : `<img class="settab" src="${UI}set1-tab.webp" style="${place(IW, IH, [128, 40, 164, 71])}" alt="weapon set I">
+        <img class="settab off" src="${UI}set2-tab.webp" style="${place(IW, IH, [168, 40, 204, 71])}" alt="weapon set II">`}
         <img class="fslot" src="${UI}flask-life-slot.webp" style="${place(IW, IH, INV.flask1)}" alt="">
         <img class="fslot" src="${UI}flask-mana-slot.webp" style="${place(IW, IH, INV.flask2)}" alt="">
         <img class="fslot" src="${UI}charm-slots.webp" style="${place(IW, IH, [368, 625, 616, 710])}" alt="">
         ${Object.keys(INV).map(slot).join("")}
-      </div>`, "inventory");
+      </div>${s2 ? `<p class="pwin-note">${ws === 2 ? `<b>Weapon set II.</b> ${s2.note || ""}` : "<b>Weapon set I.</b> Click the <b>II</b> tab above the weapon to see weapon set II."}</p>` : ""}`, "inventory");
   }
   function characterWin(a, set) {
     const g = gearStats(set), BT = (window.POE_BUILD_TREE || {})[dataAct(a.id)] || {};
-    const at = { str: 11, dex: 11, int: 7 };   // Mercenary's starting attributes (1.0 tree data)
-    Object.values(BT.attr || {}).forEach((k) => { at[k] += 5; });
+    const at = Object.assign({ str: 11, dex: 11, int: 7 }, G.baseAttr);   // the class's starting attributes (1.0 tree data); Mercenary by default
+    const at0 = Object.assign({}, at);
+    Object.values(BT.attr || {}).forEach((k) => { if (at[k] !== undefined) at[k] += 5; });
+    // attributes on the other main-tree nodes too (e.g. Nimble Hands: +5 to Dexterity and Intelligence)
+    const TN = {}; ((window.POE_TREE || {}).nodes || []).forEach((n) => { TN[n.i] = n; });
+    (BT.main || []).forEach((i) => { const n = TN[i]; if (!n || n.k === "attr") return;
+      (n.s || []).forEach((t) => { const m = /^\+(\d+) to (.+)$/.exec(t); if (!m) return;
+        const v = +m[1], what = m[2];
+        if (/^all Attributes$/.test(what)) ["str", "dex", "int"].forEach((k) => { at[k] += v; });
+        else [["Strength", "str"], ["Dexterity", "dex"], ["Intelligence", "int"]].forEach(([w, k]) => { if (new RegExp("^(" + w + "( and |$)|.* and " + w + "$)").test(what)) at[k] += v; }); }); });
     ["str", "dex", "int"].forEach((k) => { at[k] += g[k]; });
     const lvl = (/(\d+)(?!.*\d)/.exec(a.levels) || [])[1];
     const bar = (G.skillbar || {})[dataAct(a.id)] || { keys: [], buffs: [] };
@@ -464,11 +498,11 @@
     const res = [["Fire", g.fire, [108, 372, 425, 428]], ["Cold", g.cold, [528, 372, 845, 428]], ["Lightning", g.light, [108, 458, 425, 512]], ["Chaos", g.chaos, [528, 458, 845, 512]]];
     return pwin("Character", `<div class="charart">
         <div class="charhead" style="aspect-ratio:${HW}/${HH}"><img class="bg" src="${UI}character-head.webp" alt="">
-          ${t([345, 12, 635, 48], "Your Mercenary", "cname")}
-          ${t([95, 58, 380, 92], `Level ${esc(lvl || "?")} Mercenary`, "crow")}
-          ${t([95, 94, 380, 128], a.id === "a1" ? "No Ascendancy yet" : "Tactician", "crow dim")}
+          ${t([345, 12, 635, 48], `Your ${esc(CLS)}`, "cname")}
+          ${t([95, 58, 380, 92], `Level ${esc(lvl || "?")} ${esc(CLS)}`, "crow")}
+          ${t([95, 94, 380, 128], (BT.asc || []).length ? esc(G.ascendancy.name) : "No Ascendancy yet", "crow dim")}
           ${t([95, 130, 380, 165], esc(a.name), "crow dim small")}
-          <img class="cport" src="${UI}portrait-mercenary.webp" style="${place(HW, HH, [404, 54, 566, 174])}" alt="">
+          <img class="cport" src="${UI}${G.portrait || "portrait-mercenary"}.webp" style="${place(HW, HH, [404, 54, 566, 174])}" alt="">
           ${[["Strength", at.str, 58], ["Dexterity", at.dex, 94], ["Intelligence", at.int, 130]].map(([n, v, y]) => t([600, y, 870, y + 34], `<u>${n}</u><b>${v}</b>`, "crow attr")).join("")}
         </div>
         <div class="charbody" style="aspect-ratio:${CW}/${CH}"><img class="bg" src="${UI}character-content.webp" alt="">
@@ -478,7 +512,7 @@
           ${res.map(([n, v, box]) => c(box, `<span>${n}</span><b>${v}%</b>`, "cres")).join("")}
         </div>
       </div>
-      <p class="pwin-note">Attributes: the Mercenary's starting 11 / 11 / 7, plus the attribute nodes in the tree and the gear. The other numbers are only what the <b>gear's mods</b> add; your base armour, evasion and level life aren't counted. Cap Fire, Cold and Lightning at 75% before maps.</p>`, "character");
+      <p class="pwin-note">Attributes: the ${esc(CLS)}'s starting ${at0.str} / ${at0.dex} / ${at0.int}, plus the attribute nodes in the tree and the gear. The other numbers are only what the <b>gear's mods</b> add; your base armour, evasion and level life aren't counted. Cap Fire, Cold and Lightning at 75% before maps.</p>`, "character");
   }
   function gear() {
     const a = curAct(), set = GEAR[dataAct(a.id)] || {}, p = prevAct(), pset = p ? GEAR[dataAct(p.id)] || {} : {};
@@ -490,14 +524,14 @@
       ${p && changedS.length ? `<div class="frame"><div class="frame-title">Upgraded since ${esc(p.name)}</div><div class="frame-body"><ul class="nlist">${changedS.map(([k, label]) => `<li><button type="button" data-slot="${k}"><img class="nico" src="${ITEM_URL}${set[k].icon}.webp" alt=""><span><b>${esc(label)}: ${esc(set[k].base)}</b><small>${esc(set[k].mods.slice(0, 2).join(" · ").replace(/\[\w+\]\s*/g, ""))}</small></span></button></li>`).join("")}</ul></div></div>` : ""}
       <div class="frame"><div class="frame-title">What to look for, most important first</div><div class="frame-body">
         <ol class="rot gear">${G.gear.map(([s2, t2, ic], i) => `<li><span class="slot item">${ic ? img(ic, "big") : ""}<span class="num">${i + 1}</span></span><div><b>${esc(s2)}</b><p>${t2}</p></div></li>`).join("")}</ol>
-        <p class="tipbox">${img("item-exalted", "inl")} To compare two crossbows, equip each one and look at your grenade's damage on the skill page. Count the extra grenades and runes.</p>
+        <p class="tipbox">${img("item-exalted", "inl")} ${UIX.gearTip}</p>
       </div></div>`;
   }
   function showSlot(k) {
-    const el = document.querySelector(`.invart [data-inv="${k}"]`), it = (GEAR[dataAct(curAct().id)] || {})[k];
+    const el = document.querySelector(`.invart [data-inv="${k}"]`), it = slotItem(GEAR[dataAct(curAct().id)] || {}, k);
     if (!el || !it) return;
     $$(".pwin .sel").forEach((x) => x.classList.remove("sel")); el.classList.add("sel");
-    floatTip(el, itemTip(it, (SLOTS.find((s2) => s2[0] === k) || [])[1] || ""));
+    floatTip(el, itemTip(it, slotLabel(k)));
   }
   const winHover = (e) => {
     const inv = e.target.closest && e.target.closest(".invart [data-inv]"); if (inv) { showSlot(inv.dataset.inv); return; }
@@ -512,7 +546,7 @@
   function combat() {
     return `
       <div class="frame"><div class="frame-title">Boss fights</div><div class="frame-body">
-        <p class="lead">Once you have Mortar Cannon (Act 4), do this every boss:</p>
+        <p class="lead">${esc(G.rotationLead || "Once you have Mortar Cannon (Act 4), do this every boss:")}</p>
         <ol class="rot">${G.rotation.map(([s, t], i) => {
           const [n, note] = s.split("|");
           return `<li><span class="slot">${icon(n, "big")}<span class="num">${i + 1}</span></span><div><b>${esc(n)}${note ? ` ${esc(note)}` : ""}</b><p>${esc(t)}</p></div></li>`;
@@ -523,14 +557,14 @@
       <div class="frame"><div class="frame-title">Clearing packs</div><div class="frame-body">
         <ul>${G.clear.map((x) => `<li>${x}</li>`).join("")}</ul>
         <h3>Weapon set swaps</h3>
-        <p>Weapon set 1 holds your grenades, weapon set 2 holds Explosive Shot. In 1.0 your crossbow ammo keeps reloading in the background while you use the other set: shoot until empty, swap, shoot, swap back, and you're already reloaded.</p>
+        <p>${G.weaponSets || "Weapon set 1 holds your grenades, weapon set 2 holds Explosive Shot. In 1.0 your crossbow ammo keeps reloading in the background while you use the other set: shoot until empty, swap, shoot, swap back, and you're already reloaded."}</p>
       </div></div>`;
   }
 
   /* ---------- Words ---------- */
   function words() {
     return `
-      <div class="frame"><div class="frame-title">Game words</div><div class="frame-body">
+      <div class="frame" id="sec-words"><div class="frame-title">Game words</div><div class="frame-body">
         <p class="lead">New to Path of Exile? Every word this guide uses, in plain English.</p>
         <input type="search" class="wsearch" id="wsearch" placeholder="Search a word…" aria-label="Search the word list">
         <dl class="glossary" id="wlist">${G.words.map(([w, d]) => `<div class="frame wcard" data-w="${esc((w + " " + d).toLowerCase())}"><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
@@ -542,8 +576,8 @@
   function changes() {
     const L = { buff: "Better", nerf: "Worse", change: "Changed", new: "New" };
     return `
-      <div class="frame"><div class="frame-title">What 1.0 changed for this build</div><div class="frame-body">
-        <p class="lead">From the official 1.0.0 patch notes, only what matters to a grenade Mercenary.</p>
+      <div class="frame" id="sec-changes"><div class="frame-title">What 1.0 changed for this build</div><div class="frame-body">
+        <p class="lead">${esc(UIX.changesLead)}</p>
         <ul class="changes">${G.changes.map(([k, t]) => `<li class="${k}"><span class="tag">${L[k]}</span><span>${t}</span></li>`).join("")}</ul>
       </div></div>`;
   }
@@ -551,14 +585,14 @@
   /* ---------- Sources ---------- */
   function sources() {
     return `
-      <div class="frame"><div class="frame-title">Where this guide comes from</div><div class="frame-body">
-        <p class="lead">1.0 came out on December 11, 2026. This guide was put together on ${esc(G.checked)}. Very few guides had been updated for 1.0 by then: Maxroll archived its grenade guide because of the 1.0 grenade changes, and most others were written for early access.</p>
+      <div class="frame" id="sec-sources"><div class="frame-title">Where this guide comes from</div><div class="frame-body">
+        <p class="lead">${esc(UIX.sourcesLead)}</p>
         <ul class="srcs">${G.sources.map(([k, n, u, what]) => `<li><span class="tag ${k === "Older" ? "old" : ""}">${esc(k)}</span><div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a><small>${esc(what)}</small></div></li>`).join("")}</ul>
         <p class="hint">Older guides were used only for things 1.0 didn't change. Builds move fast in the first weeks of a new patch, so check back.</p>
       </div></div>`;
   }
 
-  const PANELS = { overview, leveling, skills, tree, gems, gear, combat, words, changes, sources };
+  const PANELS = { overview, leveling, skills, tree, gear };
 
   function render() {
     const tab = PANELS[state.tab] ? state.tab : "overview";
@@ -570,6 +604,12 @@
     });
     $("#panel").innerHTML = `<section class="panel on" data-panel="${tab}">${PANELS[tab]()}</section>`;
     if (tab === "tree") afterTree();
+    if (jumpTo) {
+      const id = jumpTo, go = () => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: "start" }); };
+      jumpTo = null;
+      // on first load the browser restores its own scroll after we draw, so wait for the page to finish
+      if (document.readyState === "complete") requestAnimationFrame(go); else addEventListener("load", () => setTimeout(go, 50), { once: true });
+    }
     /* summary the Path of Exile hub page reads for "Continue your journey" */
     const acts = G.acts.filter((a) => a.todo.length);
     state.total = acts.reduce((n, a) => n + a.todo.length, 0);
@@ -583,9 +623,9 @@
   document.addEventListener("click", (e) => {
     const h = e.target.closest(".hudscreen [data-hud]");
     if (h) { hudTip(h); return; }
-    const t = e.target.closest("[data-tab],[data-go],[data-act],[data-step],[data-view],[data-node],[data-slot]");
+    const t = e.target.closest("[data-tab],[data-go],[data-act],[data-step],[data-view],[data-node],[data-slot],[data-wset]");
     if (!t) return;
-    if (t.dataset.tab || t.dataset.go) { e.preventDefault(); state.tab = t.dataset.tab || t.dataset.go; render(); scrollTo({ top: 0 }); }
+    if (t.dataset.tab || t.dataset.go) { e.preventDefault(); scrollTo({ top: 0 }); goTab(t.dataset.tab || t.dataset.go); render(); }
     else if (t.dataset.act) {
       state.act = t.dataset.act; render();
       if (t.closest(".actnav")) $(".journey").scrollIntoView({ block: "start" });
@@ -593,6 +633,7 @@
     else if (t.dataset.step) moveStep(+t.dataset.step);
     else if (t.dataset.view) { state.view = t.dataset.view; render(); }
     else if (t.dataset.node) { window.PoeTree.focus(+t.dataset.node); $("#treebox").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if (t.dataset.wset) { state.wset = +t.dataset.wset; hideFloat(); render(); }
     else if (t.dataset.slot) showSlot(t.dataset.slot);
   });
   const hover = (e) => {

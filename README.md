@@ -102,7 +102,7 @@ poe/data/grenade-mercenary.js       that guide's content: acts and steps, gems, 
 poe/data/grenade-mercenary-tree.js  the build's passive points per act (node ids of the 1.0 tree)
 poe/data/grenade-mercenary-gear.js  the items worn at the end of each act
 assets/js/poe-tree.js               Passive Tree tab: draws the tree on a canvas, ascendancy, tooltips
-assets/poe/tree/                    tree-1_0.js (the 1.0 tree, made by tools/build-poe-tree.js),
+assets/poe/tree/                    tree-1_0-<class>.js (the 1.0 tree for one class, made by tools/build-poe-tree.js),
                                     node icon and frame sprites, ascendancy backgrounds
 assets/poe/items/<art>.webp         item art for the Gear tab
 tools/build-poe-tree.js             turns Path of Building's tree data into assets/poe/tree/
@@ -135,7 +135,7 @@ Download that folder's files, then:
 node tools/build-poe-tree.js "<folder with tree.lua>" 1_0 Mercenary
 ```
 
-It writes `assets/poe/tree/tree-1_0.js` (every node of the main tree plus that class's ascendancies, with the
+It writes `assets/poe/tree/tree-1_0-<class>.js` (every node of the main tree plus that class's ascendancies, with the
 class's own version of nodes it shares with another class) and copies the sprites. A build's points per act go
 in `poe/data/<build>-tree.js` as node ids. Nodes the 1.0 tree needs to connect the path but a build planner left
 out are listed as `bridges` and shown as **travel nodes**.

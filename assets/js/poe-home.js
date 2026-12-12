@@ -45,7 +45,7 @@
           <ul class="perks">${b.perks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
           <div class="links">
             <a class="wowbtn" href="${b.page}#leveling">Leveling Guide <small>${started ? `continue · ${esc(p.actName || "")} ›` : "start here ›"}</small></a>
-            <a class="wowbtn alt" href="${b.page}#gems">Gems &amp; Links <small>every act ›</small></a>
+            <a class="wowbtn alt" href="${b.page}#gems">Skills &amp; Gems <small>every act ›</small></a>
             <a class="wowbtn alt" href="${b.page}#changes">What 1.0 Changed <small>buffs and nerfs ›</small></a>
           </div>
         </div>

@@ -1,6 +1,6 @@
 /* =========================================================
    Path of Exile 2 passive tree viewer.
-   Draws window.POE_TREE (assets/poe/tree/tree-<ver>.js, made by
+   Draws window.POE_TREE (assets/poe/tree/tree-<ver>-<class>.js, made by
    tools/build-poe-tree.js) on a canvas with the game's node art,
    and lights up one act of a build (window.POE_BUILD_TREE).
 
@@ -24,6 +24,22 @@
   const INBUILD = new Set();
   Object.values(B).forEach((a) => ["main", "set1", "set2", "bridges"].forEach((k) => (a[k] || []).forEach((i) => INBUILD.add(i))));
   const MAIN = T.nodes.filter((n) => !n.a && (DEG[n.i] || INBUILD.has(n.i)));
+  /* the build's Ascendancy, drawn inside the centre circle the way 1.0 shows it: its start sits just inside
+     your class's socket and the rest fans in towards the middle (rotated and scaled from the tree data) */
+  const ASC_NAME = ((window.POE_GUIDE || {}).ascendancy || {}).name || ((T.ascendancies || [])[0] || {}).name;
+  const CENTRE = (() => {
+    const ns = T.nodes.filter((n) => n.a === ASC_NAME), st0 = ns.find((n) => n.k === "ascstart"), sock = T.nodes.find((n) => n.i === T.start);
+    if (!ns.length || !st0 || !sock) return [];
+    let mx = 1, dx = 0, dy = 0;
+    ns.forEach((n) => { mx = Math.max(mx, Math.hypot(n.x - st0.x, n.y - st0.y)); dx += n.x - st0.x; dy += n.y - st0.y; });
+    const R0 = Math.hypot(sock.x, sock.y), sa = Math.atan2(sock.y, sock.x);
+    const S = [Math.cos(sa) * (R0 - 140), Math.sin(sa) * (R0 - 140)];              // start: just inside the socket
+    const rot = Math.atan2(-S[1], -S[0]) - Math.atan2(dy, dx), k = 1080 / mx;      // fan points at the centre
+    const c = Math.cos(rot), si = Math.sin(rot);
+    return ns.map((n) => { const x = (n.x - st0.x) * k, y = (n.y - st0.y) * k;
+      return Object.assign({}, n, { x: S[0] + x * c - y * si, y: S[1] + x * si + y * c, g: undefined, o: undefined }); });
+  })();
+  const CN = {}; CENTRE.forEach((n) => { CN[n.i] = n; });
   /* the centre: the game's ring (PassiveTreeMainCircle), the class art inside it, and the lit socket
      of your class. 1 px of the 4008 px game image = 0.938 tree units (sockets sit 1567 px out, starts 1470 units). */
   const PX = 0.938, RING = 4008 * PX, ART_R = 1330;
@@ -53,6 +69,12 @@
     add(a.main, "main"); add(a.set1, "set1"); add(a.set2, "set2"); add(a.bridges || [], "travel"); add(a.asc || [], "main");
     if (T.start) add([T.start], "main");
     return r;
+  }
+  /* a choice node (e.g. Deadeye's Projectile Proximity Specialisation) shows the option the build picked */
+  function pick(n, actId) {
+    const a = B[actId] || B.a4, id = a && a.choice && a.choice[n.i];
+    const o = id && (n.opt || []).find((p) => p.id === id);
+    return o ? Object.assign({}, n, { n: o.n, s: o.s, c: o.c >= 0 ? o.c : n.c, chose: n.n }) : n;
   }
   const primary = (s) => (!s ? null : s.has("main") ? "main" : s.has("travel") ? "travel" : s.has("set1") ? "set1" : "set2");
 
@@ -152,6 +174,7 @@
   /* ---------- tooltip ---------- */
   let tip = null;
   function showTip(n, on, actId, isNew, ev) {
+    n = pick(n, actId);
     if (!tip) { tip = document.createElement("div"); tip.className = "ptip"; document.body.appendChild(tip); }
     const a = B[actId] || B.a4;
     const attr = a.attr && a.attr[n.i];
@@ -159,6 +182,7 @@
     const where = { main: "Taken", set1: "Taken with weapon set 1 points", set2: "Taken with weapon set 2 points", travel: "Travel node: needed to connect the path" }[on];
     tip.innerHTML = `<div class="ptip-h ${n.k}">${esc(n.k === "attr" && attr ? COL.attr[attr].replace("+5 to ", "") : n.n)}</div>
       <div class="ptip-kind">${esc(kindName)}${n.a ? " · " + esc(n.a) : ""}</div>
+      ${n.chose ? `<p class="ptip-f">Your pick on <b>${esc(n.chose)}</b></p>` : !n.chose && n.opt ? `<p class="ptip-f">A choice node: ${n.opt.map((o) => esc(o.n)).join(" or ")}</p>` : ""}
       <ul>${(n.k === "attr" && attr ? [COL.attr[attr]] : n.s).map((x) => `<li>${esc(x)}</li>`).join("") || (n.k === "attr" ? "<li>+5 to Strength, Dexterity or Intelligence: you choose</li>" : "")}</ul>
       ${n.f ? `<p class="ptip-f">${esc(n.f)}</p>` : ""}
       ${where ? `<p class="ptip-on ${on}">${where}${isNew ? " · new this act" : ""}</p>` : ""}`;
@@ -214,11 +238,43 @@
       const vis = (n, m) => { const x = X(n.x), y = Y(n.y); return x > -m && y > -m && x < W + m && y < H + m; };
       for (const n of MAIN) if (!R[n.i] && vis(n, 60)) drawNode(ctx, n, X, Y, s, null);
       for (const n of MAIN) if (R[n.i] && vis(n, 60)) drawNode(ctx, n, X, Y, s, primary(R[n.i]));
+      drawAscCentre();
       // "new this act" glow
       if (prevId) for (const n of MAIN) if (isNew(n.i) && vis(n, 60)) {
         const r = Math.max(5, (SIZE[n.k] || 30) * s * 1.6);
         ctx.strokeStyle = "rgba(255,240,180,.9)"; ctx.lineWidth = 2; ctx.shadowColor = "#ffd27a"; ctx.shadowBlur = 12;
         ctx.beginPath(); ctx.arc(X(n.x), Y(n.y), r, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    function drawAscCentre() {
+      if (!CENTRE.length || s < 0.02) return;
+      const lw = Math.max(1, 9 * s);
+      for (const on of [false, true]) { // dark links first, taken ones on top
+        ctx.beginPath();
+        for (const l of T.links) {
+          const a = CN[l[0]], b = CN[l[1]];
+          if (!a || !b || !!(R[a.i] && R[b.i]) !== on) continue;
+          ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y));
+        }
+        ctx.strokeStyle = on ? COL.main : "#3b342b"; ctx.lineWidth = on ? lw * 1.35 : lw;
+        if (on) { ctx.shadowColor = COL.main; ctx.shadowBlur = 8; }
+        ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      const order = (B[actId] || B.a4).asc || [];
+      for (const n0 of CENTRE) {
+        const n = pick(n0, actId), on = R[n.i] ? "main" : null, x = X(n.x), y = Y(n.y);
+        if (n.k === "ascstart") { // the gold diamond
+          const r = 16 * s * 1.6; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = "#d9b25e"; ctx.strokeStyle = "#2a1c08"; ctx.lineWidth = 2; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.strokeRect(-r, -r, r * 2, r * 2); ctx.restore();
+          continue;
+        }
+        const k = n.k === "notable" ? "notable" : "normal";
+        if (on) { const rr = SIZE[k] * s * 1.25; ctx.save(); ctx.shadowColor = "#ffcf6a"; ctx.shadowBlur = 14; ctx.fillStyle = "rgba(232,176,74,.5)"; ctx.beginPath(); ctx.arc(x, y, rr * 1.3, 0, 7); ctx.fill(); ctx.restore(); }
+        drawNode(ctx, Object.assign({}, n, { k }), X, Y, s * 1.25, on, ASCFRAME);
+        const o = order.indexOf(n.i);
+        if (o >= 0 && s > 0.06) { const rr = SIZE[k] * s * 1.25, bx = x + rr * 0.85, by = y - rr * 0.85, br = Math.max(7, 9 * s * 4);
+          ctx.fillStyle = "#e8c27a"; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill();
+          ctx.fillStyle = "#1a0f00"; ctx.font = `bold ${Math.round(br * 1.3)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(o + 1, bx, by + 1); ctx.textBaseline = "alphabetic"; }
       }
     }
     function drawCentre() {
@@ -263,9 +319,10 @@
       if (drag) { ox = drag.ox + e.clientX - drag.x; oy = drag.oy + e.clientY - drag.y; draw(); return; }
       const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
       let best = null, bd = Infinity;
-      for (const n of MAIN) {
+      for (const n of MAIN.concat(s >= 0.02 ? CENTRE : [])) {
+        if (n.k === "ascstart") continue;
         const d = Math.hypot(X(n.x) - mx, Y(n.y) - my);
-        const lim = Math.max(8, (SIZE[n.k] || 30) * s * 1.2);
+        const lim = Math.max(8, (SIZE[n.k] || 30) * s * (n.a ? 1.5 : 1.2));
         if (d < lim && d < bd) { bd = d; best = n; }
       }
       if (best && best.k !== "start") { cv.style.cursor = "help"; showTip(best, primary(R[best.i]), actId, prevId && isNew(best.i), e); }
@@ -309,7 +366,7 @@
           ctx.save(); ctx.shadowColor = "#ffcf6a"; ctx.shadowBlur = 16; ctx.fillStyle = "rgba(232,176,74,.55)";
           ctx.beginPath(); ctx.arc(X(n.x), Y(n.y), rr, 0, 7); ctx.fill(); ctx.restore();
         }
-        drawNode(ctx, Object.assign({}, n, { k }), X, Y, s * 2.1, on, ASCFRAME);
+        drawNode(ctx, Object.assign({}, pick(n, actId), { k }), X, Y, s * 2.1, on, ASCFRAME);
         const o = order.indexOf(n.i);
         if (o >= 0) { // pick order badge
           const rr = (k === "notable" ? SIZE.notable : SIZE.normal) * s * 2.1 * 1.1, x = X(n.x) + rr * 0.75, y = Y(n.y) - rr * 0.75;

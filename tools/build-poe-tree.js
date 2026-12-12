@@ -5,7 +5,8 @@
    Reads Path of Building (PoE2)'s tree data for a patch:
      https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
      src/TreeData/<ver>/tree.lua, skills.webp, frame.webp, background-<class>.webp
-   and writes a compact tree the guide's Passive Tree tab draws.
+   and writes a compact tree the guide's Passive Tree tab draws,
+   one file per class: assets/poe/tree/tree-<ver>-<class>.js.
 
    Usage:
      node tools/build-poe-tree.js <folder with tree.lua + webp files> [ver=1_0] [class=Mercenary]
@@ -109,6 +110,8 @@ for (const [id, n0] of Object.entries(T.nodes)) {
   if (n0.ascendancyName) o.a = n0.ascendancyName;
   if (n0.classesStart) o.cs = n0.classesStart;
   if (n0.flavourText) o.f = n0.flavourText;
+  // choice nodes (e.g. Deadeye's Projectile Proximity Specialisation): the options you pick between, keyed by effect id
+  if (n0.isMultipleChoiceVariant && n0.options) o.opt = list(n0.options).map((p) => ({ id: p.effectId, n: p.name, c: iconOf(p.icon), s: list(p.stats) }));
   nodes.push(o); keep[id] = 1;
 }
 
@@ -169,7 +172,7 @@ const data = {
   ascendancies: list(cls.ascendancies).map((a) => ({ name: a.id, bg: (cuts.find((c) => c.name === a.id) || {}).out || null })),
   icons, frames, groups: groupsOut, nodes, links,
 };
-const file = path.join(OUT, "tree-" + VER + ".js");
+const file = path.join(OUT, "tree-" + VER + "-" + CLASS.toLowerCase() + ".js");
 fs.writeFileSync(file,
   "/* Path of Exile 2 passive tree " + data.ver + " for the " + CLASS + ", made by tools/build-poe-tree.js\n" +
   "   from Path of Building (PoE2) TreeData/" + VER + ". Don't edit by hand. */\n" +

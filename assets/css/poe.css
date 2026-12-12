@@ -470,6 +470,8 @@ details.more summary { cursor: pointer; color: var(--wow-yellow); font-size: 17p
 .nlist li { margin: 0; }
 .nlist button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 6px 8px; font: inherit; color: var(--text); background: rgba(0, 0, 0, .3); border: 1px solid #2f2a24; border-radius: 4px; cursor: pointer; }
 .nlist button:hover { border-color: var(--gold); }
+.nlist .gone { display: flex; gap: 10px; align-items: center; padding: 6px 8px; background: rgba(0, 0, 0, .3); border: 1px dashed #3a332b; border-radius: 4px; opacity: .7; }
+.nlist .gone b { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .35); }
 .nlist b { display: block; font-weight: normal; color: var(--wow-yellow); font-size: 16px; }
 .nlist small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.3; }
 .nico { flex: none; display: inline-block; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold-dark); background-repeat: no-repeat; background-color: #000; box-sizing: content-box; }
@@ -655,12 +657,18 @@ img.nico { object-fit: contain; border-radius: 6px; }
 .invart .ib img { max-width: 92%; max-height: 92%; object-fit: contain; filter: drop-shadow(0 3px 4px #000); }
 .invart .ib.ghost { cursor: default; pointer-events: none; }
 .invart .ib.ghost img { opacity: .28; filter: grayscale(.6); }
+/* a slot the guide only gives advice for (the Deadeye's bow and quiver): dimmed, dashed */
+.invart .ib.aim img { opacity: .55; filter: grayscale(.35) drop-shadow(0 3px 4px #000); }
+.invart .ib.aim { outline: 1px dashed rgba(232, 194, 122, .55); outline-offset: -4px; }
 .invart .ib.rare { background: radial-gradient(ellipse at 50% 60%, rgba(120, 100, 40, .22), transparent 70%); }
 .invart .ib.magic { background: radial-gradient(ellipse at 50% 60%, rgba(60, 70, 140, .25), transparent 70%); }
 .invart .ib.new { box-shadow: inset 0 0 0 2px rgba(255, 210, 122, .85), 0 0 12px rgba(255, 200, 90, .45); }
 .invart .ib img.cover { max-width: 100%; max-height: 100%; filter: none; opacity: .9; }
 .invart .fslot { pointer-events: none; }
 .invart .settab.off { opacity: .55; }
+.invart button.settab { padding: 0; border: 0; background: none; cursor: pointer; }
+.invart button.settab img { display: block; width: 100%; height: 100%; }
+.invart button.settab.off:hover, .invart button.settab:focus-visible { opacity: 1; outline: 1px solid rgba(232, 194, 122, .7); }
 
 /* character */
 .charart { position: relative; }
@@ -719,3 +727,8 @@ img.nico { object-fit: contain; border-radius: 6px; }
 .gcgem.mine { color: #e8dcc0; }
 .gcgem.mine img.g { filter: none; }
 .hudtip .gtip-h img { width: 46px; height: 46px; border: 1px solid #6a5a3a; }
+
+/* five tabs don't fill the row: centre them. Auto margins (not justify-content) keep
+   the first tab reachable when the row is wider than a phone screen and scrolls. */
+body[data-game="poe"] .tabs > :first-child { margin-left: auto; }
+body[data-game="poe"] .tabs > :last-child { margin-right: auto; }
