@@ -21,7 +21,7 @@ window.POE_GUIDE = {
   id: "poe2-cyclone-maa",
   game: "Path of Exile 2",
   patch: "1.0.0",
-  checked: "December 12, 2026",
+  checked: "December 14, 2026",
   title: "Charged Slash / Cyclone Master at Arms",
   subtitle: "Duelist · Master at Arms · Charged Slash, then Cyclone and Worldcutter",
   cls: "Duelist",
@@ -81,7 +81,7 @@ window.POE_GUIDE = {
         "Tree: get <b>Overwhelm</b> first (25% damage with two-handed weapons), then <b>Devastation</b> (Ronarray). He also wants Finality and Perpetual Motion here, but at level 23 you only have 27 points; they come in Acts 2–4.",
         "First <b>Ascendancy trial</b> (Act 2): when the game asks you to choose, pick <b>Master at Arms</b>, not Knight. Then take <b>Passive Points</b> (+1 point), then <b>Manifold Master</b>. It gives you a third weapon set and a free Weapon Mastery for each set. Pick <b>Determination</b> for weapon set 1 and <b>Pinpoint</b> for the dagger set (Ronarray).",
         "His Lvl 1-23 gem list also has <b>Sword Slash</b>, but that skill only comes from a one-handed sword. With a two-handed sword you don't have it, and you don't need it.",
-        "Act 1 bonuses: <b>Beira</b> (Clearfell, +10% cold resistance), <b>The Crowbell</b> (Hunting Grounds) and <b>Una's Lute</b> (Ogham Farmlands) for 2 passive points each, and <b>Candlemass</b> (Ogham Manor) for +20 life.",
+        "Act 1 bonuses: <b>Beira</b> (Clearfell, +10% cold resistance), <b>The Crowbell</b> (Hunting Grounds) and <b>Una's Lute</b> (Ogham Farmlands) for 2 weapon set passive points each, and <b>Candlemass</b> (Ogham Manor) for +20 life.",
       ],
       gems: [
         ["Charged Slash", ["Rapid Attacks I", "Elemental Armament I", "Lightning Attunement"], "Your damage. Upgrade it first"],
@@ -100,7 +100,7 @@ window.POE_GUIDE = {
       levels: "Level 23 to 46",
       goal: "Blood Stance, Blade Conduit at 31, Pit Fighter at your second trial, and Cyclone once you have Wake of Destruction.",
       todo: [
-        "<b>Cyclone</b> unlocks at level 22 (tier 7). It needs a two-handed sword or two swords. Ronarray: don't switch to it until you have <b>Wake of Destruction</b> (unique boots, level 16), which drops Shocked Ground as you move. Until then, keep using Bloodied Blade and Charged Slash. If Cyclone feels weak, stay on Charged Slash for the whole campaign.",
+        "<b>Cyclone</b> unlocks at level 22 (tier 7). It needs a two-handed sword or two swords. Ronarray: don't switch to it until you have <b>Wake of Destruction</b> (unique boots, level 16; it needs 14 Strength and 14 Intelligence, and this tree only has 12 Intelligence by the end of Acts 2–4, so take a little Intelligence on gear), which drops Shocked Ground as you move. Until then, keep using Bloodied Blade and Charged Slash. If Cyclone feels weak, stay on Charged Slash for the whole campaign.",
         "Enter <b>Blood Stance</b> for more damage: <b>Parry</b> an enemy, then hold <b>Bloodied Blade</b>. It consumes the Parried debuff and puts you in Blood Stance. Then use your main skill. Ronarray's lazy version: hold Bloodied Blade for Ready Stance, Parry from there, then Bloodied Blade again.",
         "Look for <b>Hiltless</b> (unique Arced Blade, level 27). It keeps you Blood-Soaked, which Ronarray says gets you into Blood Stance without the Parry dance. Every attack costs 8% of your maximum life. If it's too expensive, use a rare: Arced Blade (27), <b>Flourished Longsword</b> (33, grants Parry itself) or Saw Blade (37).",
         "At level 31 add <b>Blade Conduit</b> (tier 9). It calls down a lightning nova and leaves <b>Shocked Ground</b>. Spin <b>Cyclone</b> over it right after, so Cyclone gains 50% of its damage as lightning.",
@@ -109,7 +109,7 @@ window.POE_GUIDE = {
         "Supports: <b>Defensive Stance</b> on Bloodied Blade, <b>Elemental Armament II</b> on Charged Slash, <b>Burgeon I</b> on Cyclone. Ronarray lists <b>Close Combat I</b> and <b>Ancestral Advantage</b> from level 23, but they're tier 3 and only drop from item level 33: add them then.",
         "Tree: <b>Perpetual Motion</b> (25% cheaper channelling, good for Cyclone's mana), <b>Ripping Blade</b>, <b>Spirit of Daresso</b> (sword skills from Ready Stance can be echoed) and <b>Battle Dance</b>. Weapon set points come out of your normal points; Ronarray puts every point on both sets, so they always count.",
         "From level 32: <b>Beira's Anguish</b> (unique charm). When you're ignited it creates Ignited Ground, which Cyclone can pick up for fire damage.",
-        "Act 2–3 bonuses: <b>Kabala</b> (Keth) and the <b>Final Letter</b> (Deshar) for 2 passive points each; the <b>Sisters of Garukhan</b> shrine for +10% lightning resistance; the <b>Valley of the Titans</b> altar for +1 charm slot (Ronarray takes 30% charm charges); <b>Blackjaw</b> for +10% fire resistance; <b>Mighty Silverfist</b> and the <b>Sacrificial Heart</b> for 2 points each; Servi's <b>Venom Draught</b>: Ronarray takes 25% Stun Threshold.",
+        "Act 2–3 bonuses: <b>Kabala</b> (Keth) and the <b>Final Letter</b> (Deshar) for 2 weapon set passive points each; the <b>Sisters of Garukhan</b> shrine for +10% lightning resistance; the <b>Valley of the Titans</b> altar for +1 charm slot (Ronarray takes 30% charm charges); <b>Blackjaw</b> for +10% fire resistance; <b>Mighty Silverfist</b> and the <b>Sacrificial Heart</b> for 2 weapon set passive points each; Servi's <b>Venom Draught</b>: Ronarray takes 25% Stun Threshold.",
       ],
       gems: [
         ["Charged Slash", ["Lightning Attunement", "Elemental Armament II", "Rapid Attacks I"], "Main skill until you have Wake of Destruction"],
@@ -180,13 +180,13 @@ window.POE_GUIDE = {
     "<b>Attributes.</b> Sword skills need Strength and Dexterity equally (24 each at gem level 7, 46 at gem level 12, 62 at gem level 15); Herald of Ash needs Strength only. Support gems also carry a +5 requirement in their colour, and since patch 0.3 a support you don't meet is switched off (the skill still works). The Duelist starts with only 7 Intelligence and this build uses blue supports (Burgeon, Magnified Area, Chaos Attunement, Living Lightning), so the tree takes a few Intelligence nodes; the rest go to Strength and Dexterity.",
     "Ronarray's planner shows more points than you have at those levels: 44 at level 23, 78 at 46, 96 at 65. You have about 27, 58 and 85 (level − 1, plus quest points, plus 1 from the Ascendancy). The Passive Tree tab trims each step to that, in his order (his priority notables first); what doesn't fit yet comes in the next step.",
     "First notables: <b>Overwhelm</b> (25% damage with two-handed weapons), <b>Devastation</b>, <b>Guts and Glory</b>, <b>Armed to the Teeth</b>. Then <b>Perpetual Motion</b> (channelling costs less), <b>Ripping Blade</b>, <b>Spirit of Daresso</b>, <b>Battle Dance</b>, <b>Colossal Weapon</b>. Last, <b>Blood Magic</b>, <b>Battle Trance</b>, <b>Crushing Verdict</b>, <b>Tempered Defences</b> and <b>Finality</b>.",
-    "<b>Weapon set points</b> are part of your normal points: they only let a point be placed differently on each set. Ronarray puts every point on both sets, so the whole tree counts whatever you hold. That's what the Passive Tree tab shows.",
+    "<b>Weapon set points</b>: the campaign quest books (The Crowbell, Una's Lute, Kabala and so on) give 24 Weapon Set Passive Skill Points, and Manifold Master turns 6 of your normal points into weapon set points. You can place them per weapon set or spend them like normal points. Ronarray puts every point on both sets, so the whole tree counts whatever you hold. That's what the Passive Tree tab shows.",
   ],
 
   /* gear, in the order to spend currency on it (Ronarray's stat priorities) */
   gear: [
     ["Two-handed sword", "Your damage. Highest physical DPS you can find. Mods: physical damage of any kind › +level of melee skills › attack speed › lightning or cold damage. Ronarray: early on, physical over elemental; if elemental, lightning. <b>Hiltless</b> (level 27) if you can get it.", "item-sword"],
-    ["Boots", "Movement speed is a must, then life, then resistances. <b>Wake of Destruction</b> (unique, level 16) if you plan to use Cyclone.", "item-boots"],
+    ["Boots", "Movement speed is a must, then life, then resistances. <b>Wake of Destruction</b> (unique, level 16, needs 14 Strength and 14 Intelligence: the Duelist starts with 7 Intelligence, so find a few on gear) if you plan to use Cyclone.", "item-boots"],
     ["Gloves and rings", "Physical damage to attacks first, then attack speed (gloves), life and resistances.", "item-ring"],
     ["Body, helmet", "Armour or armour/energy shield bases. Life on every piece, then resistances.", "item-body"],
     ["Belt", "A <b>Rawhide Belt</b>: its implicit is 30–40% increased life recovery from flasks. Then life and resistances.", "item-belt"],
@@ -220,13 +220,13 @@ window.POE_GUIDE = {
   quests: [
     ["Act 1 · Freythorn", "The King in the Mists (clear the 3 ritual altars to summon him): +30 Spirit. Needed for Herald of Ash"],
     ["Act 1 · Clearfell", "Beira of the Rotten Pack: +10% Cold Resistance"],
-    ["Act 1 · Hunting Grounds, Ogham Farmlands", "The Crowbell, and Una's Lute: 2 passive points each"],
+    ["Act 1 · Hunting Grounds, Ogham Farmlands", "The Crowbell, and Una's Lute: 2 weapon set passive points each"],
     ["Act 1 · Ogham Manor", "Candlemass, the Living Rite: +20 maximum Life"],
-    ["Act 2 · Keth, Deshar", "Kabala, Constrictor Queen, and the Final Letter (give it to Shambrin): 2 passive points each"],
+    ["Act 2 · Keth, Deshar", "Kabala, Constrictor Queen, and the Final Letter (give it to Shambrin): 2 weapon set passive points each"],
     ["Act 2 · The Spires of Deshar", "Sisters of Garukhan shrine: +10% Lightning Resistance"],
     ["Act 2 · Valley of the Titans", "The two relics on the altar: +1 Charm Slot, plus 30% increased Charm Charges gained (Ronarray's pick) or 30% increased Charm Effect Duration"],
     ["Act 3 · The Azak Bog", "Ignagduk, the Bog Witch: +30 Spirit. Needed for Attrition"],
-    ["Act 3 · Jungle Ruins, Aggorat", "Mighty Silverfist, and the Sacrificial Heart on the altar: 2 passive points each"],
+    ["Act 3 · Jungle Ruins, Aggorat", "Mighty Silverfist, and the Sacrificial Heart on the altar: 2 weapon set passive points each"],
     ["Act 3 · Jiquani's Machinarium", "Blackjaw, the Remnant: +10% Fire Resistance"],
     ["Act 3 · The Venom Crypts", "Venom Draught, permanent: 25% Stun Threshold (Ronarray's pick), 30% Elemental Ailment Threshold or 25% Mana Regeneration"],
     ["Act 4 · Halls of the Dead", "Tawhoa's, Tasalio's and Ngamahu's Tests: each +5% Lightning, Cold or Fire Resistance (Ronarray's picks), or +5 to an attribute"],
@@ -323,7 +323,7 @@ window.POE_GUIDE = {
     ["Uncut gem", "Drops as an Uncut Skill or Support Gem. Use it at the gem screen to turn it into the gem you choose, up to its tier."],
     ["Warcry", "A shout with a cooldown. Intimidate is one; using it doesn't end Ready Stance."],
     ["Weapon Mastery", "A bonus Manifold Master gives each weapon set for free. Ronarray: Determination on weapon set 1, Pinpoint on the dagger set."],
-    ["Weapon set", "You carry two weapon sets (three with Manifold Master), each with its own skills. Weapon set points are part of your normal points and can be placed differently per set."],
+    ["Weapon set", "You carry two weapon sets (three with Manifold Master), each with its own skills. Campaign quest books give weapon set passive points (24 in all); you can place them per set or spend them like normal points."],
   ],
 
   sources: [
@@ -334,6 +334,6 @@ window.POE_GUIDE = {
     ["Tree data", "Path of Building (PoE2), TreeData 1_0", "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/dev/src/TreeData/1_0", "The 1.0 passive tree: every node, its stats and position; the Duelist's starting attributes"],
     ["Ladder", "poe.ninja, Conquerors of Wraeclast builds (Dec 12, 2026)", "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms", "Why this build: Master at Arms is 15% of the 1.0 ladder; Charged Slash 36%, Cyclone 34%"],
     ["Official", "Path of Exile 2 Content Update 0.3.0 patch notes", "https://www.pathofexile.com/forum/view-thread/3826682", "Supports whose attribute requirement you don't meet are switched off, not the whole skill"],
-    ["Mechanics", "Passive tree and weapon specialisation (Maxroll)", "https://maxroll.gg/poe2/resources/poe-2-passive-tree-and-dual-specialization", "Weapon set points are part of your normal passive points"],
+    ["Mechanics", "Passive tree and weapon specialisation (Maxroll)", "https://maxroll.gg/poe2/resources/poe-2-passive-tree-and-dual-specialization", "The 24 weapon set passive points from quest books can be placed per weapon set or used as part of one tree"],
   ],
 };
