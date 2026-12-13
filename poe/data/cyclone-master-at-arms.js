@@ -79,7 +79,7 @@ window.POE_GUIDE = {
         "At level 6 add <b>Intimidate</b> with <b>Tireless</b>. This warcry makes your next attacks trigger shockwaves, and you can use it without leaving Ready Stance.",
         "Get <b>30 Spirit</b> from <b>The King in the Mists</b> in Freythorn (clear the three ritual altars) and turn on <b>Herald of Ash</b>. Kills with big overkill explode and ignite the pack. It needs Strength (41 at gem level 7), so the tree takes Strength nodes first.",
         "Tree: get <b>Overwhelm</b> first (25% damage with two-handed weapons), then <b>Devastation</b> (Ronarray). He also wants Finality and Perpetual Motion here, but at level 23 you only have 27 points; they come in Acts 2–4.",
-        "First <b>Ascendancy trial</b> (Act 2): take <b>Passive Points</b> (+1 point), then <b>Manifold Master</b>. It gives you a third weapon set and a free Weapon Mastery for each set. Pick <b>Determination</b> for weapon set 1 and <b>Pinpoint</b> for the dagger set (Ronarray).",
+        "First <b>Ascendancy trial</b> (Act 2): when the game asks you to choose, pick <b>Master at Arms</b>, not Knight. Then take <b>Passive Points</b> (+1 point), then <b>Manifold Master</b>. It gives you a third weapon set and a free Weapon Mastery for each set. Pick <b>Determination</b> for weapon set 1 and <b>Pinpoint</b> for the dagger set (Ronarray).",
         "His Lvl 1-23 gem list also has <b>Sword Slash</b>, but that skill only comes from a one-handed sword. With a two-handed sword you don't have it, and you don't need it.",
         "Act 1 bonuses: <b>Beira</b> (Clearfell, +10% cold resistance), <b>The Crowbell</b> (Hunting Grounds) and <b>Una's Lute</b> (Ogham Farmlands) for 2 passive points each, and <b>Candlemass</b> (Ogham Manor) for +20 life.",
       ],
